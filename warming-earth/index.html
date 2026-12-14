@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="우주에서 내려다본 지구로 1900년부터 2100년 전망까지 지구 온난화를 따라가는 웹사이트">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>더워지는 지구</title>
+<meta name="claude:search" content="지구 온난화를 우주 관측선의 HUD 화면처럼 살펴보는 웹사이트입니다. 스크롤하면 시간이 빨리 흐르며 별빛이 늘어나고 낮밤과 달이 빠르게 돌고, 1900년부터 2100년 전망까지 지구가 뜨거워지는 모습을 봅니다. 은하와 별똥별이 지나가는 배경, 직접 돌려보는 탐험 화면, 연도별 그래프가 있습니다. climate globe, sci-fi.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&display=swap">
+<style>
+/* layout: fixed deep-space stage (globe, moon, galaxy sky) under a HUD header with a 1900–2100 time rail; story cards scroll over it */
+:root{--bg:#01030a;--fg:#e8f2ff;--dim:#8ea3c2;--line:rgba(120,210,255,.2);--panel:rgba(3,10,24,.64);--cy:#5fe3ff;--hot:#ff7040;--cool:#6fb1ff;
+--kr:'IBM Plex Sans KR',system-ui,sans-serif;--disp:'Orbitron','IBM Plex Sans KR',system-ui,sans-serif;--mono:'Share Tech Mono','IBM Plex Sans KR',ui-monospace,monospace;color-scheme:dark}
+html{overscroll-behavior-y:none}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.75 var(--kr);word-break:keep-all}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:pan-y;cursor:grab}
+#c:active{cursor:grabbing}
+#warpfx{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 52%,var(--wc,rgba(95,227,255,.45)) 125%)}
+.frame{position:fixed;z-index:4;pointer-events:none;top:calc(env(safe-area-inset-top,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));opacity:.55;
+ background:linear-gradient(var(--cy),var(--cy)) top left/22px 1px,linear-gradient(var(--cy),var(--cy)) top left/1px 22px,linear-gradient(var(--cy),var(--cy)) top right/22px 1px,linear-gradient(var(--cy),var(--cy)) top right/1px 22px,linear-gradient(var(--cy),var(--cy)) bottom left/22px 1px,linear-gradient(var(--cy),var(--cy)) bottom left/1px 22px,linear-gradient(var(--cy),var(--cy)) bottom right/22px 1px,linear-gradient(var(--cy),var(--cy)) bottom right/1px 22px;background-repeat:no-repeat}
+.wrap{max-width:1180px;margin:0 auto;box-sizing:border-box;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+header,main,footer{position:relative;z-index:2;pointer-events:none}
+header a,button,input,.card,.intro,footer,.chart,.dock{pointer-events:auto}
+a{color:var(--dim);text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+button:focus-visible,.btn:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--hot)}
+/* header HUD */
+header{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(1,4,12,.8);border-bottom:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar{display:flex;align-items:center;gap:20px;padding-block:14px 8px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--fg)}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b{display:block;font:700 15px/1.2 var(--kr);letter-spacing:.02em}
+.brand i{display:block;font:normal 10px/1.3 var(--mono);color:var(--cy);letter-spacing:.2em}
+nav{display:flex;gap:4px;margin-left:auto}
+nav a{font:500 13px var(--kr);color:var(--dim);padding:6px 12px;border-bottom:1px solid transparent;display:flex;gap:6px;align-items:baseline}
+nav a i{font:normal 11px var(--mono);color:#5d7393}
+nav a:hover{color:var(--fg)}
+nav a[aria-current]{color:var(--cy);border-bottom-color:var(--cy);text-shadow:0 0 12px rgba(95,227,255,.6)}
+nav a[aria-current] i{color:var(--cy)}
+.tele{display:flex;gap:18px;padding-left:20px;border-left:1px solid var(--line)}
+.tele div{display:flex;flex-direction:column;line-height:1.15}
+.tele span{font:normal 10px var(--mono);color:var(--dim);letter-spacing:.14em}
+.tele b{font:700 17px var(--disp);font-variant-numeric:tabular-nums;letter-spacing:.04em;min-width:4.2em}
+#hr{color:var(--cy);font-size:14px;min-width:7.5em;line-height:20px}
+.rail{padding-block:0 12px}
+.track{position:relative;height:18px}
+.track::before{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:linear-gradient(90deg,var(--line) 62.5%,transparent 62.5%) 0 0/100% 1px,repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px)}
+.track span{position:absolute;top:8px;transform:translateX(-50%);font:normal 10px var(--mono);color:#5d7393;letter-spacing:.06em}
+.track span:first-child{transform:none}.track span:last-of-type{transform:translateX(-100%)}
+.track span::before{content:"";position:absolute;left:50%;top:-6px;height:5px;width:1px;background:var(--line)}
+.track span:first-child::before{left:0}.track span:last-of-type::before{left:100%}
+.track .nowm{color:var(--hot)}
+#cursor{position:absolute;top:0;left:62.5%;width:2px;height:10px;margin-left:-1px;background:var(--cy);box-shadow:0 0 10px 2px rgba(95,227,255,.7)}
+#trail{position:absolute;top:4px;height:1px;left:62.5%;width:0;background:var(--cy);box-shadow:0 0 8px var(--cy)}
+/* sections */
+section{min-height:100vh;display:flex;align-items:center;box-sizing:border-box}
+section>.wrap{width:100%}
+.intro{max-width:540px}
+.eyebrow{font:normal 13px var(--mono);color:var(--cy);letter-spacing:.24em;margin:0 0 18px}
+h1{font:700 clamp(34px,5vw,60px)/1.22 var(--kr);margin:0 0 22px;letter-spacing:-.02em;text-wrap:balance}
+h1 em{font:800 1em/1 var(--disp);font-style:normal;color:var(--hot);white-space:nowrap;letter-spacing:0;text-shadow:0 0 26px rgba(255,112,64,.55)}
+.intro p{color:#c2cee2;margin:0 0 30px;max-width:420px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+button,.btn{font:500 14px var(--kr);letter-spacing:.02em;color:var(--fg);background:rgba(95,227,255,.06);border:1px solid var(--line);border-radius:0;padding:12px 22px;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:background .2s,color .2s}
+button:hover,.btn:hover{background:rgba(95,227,255,.16)}
+.btn.primary{background:var(--cy);color:#001319;border-color:var(--cy);font-weight:700}
+.cue{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);transform:translateX(-50%);font:normal 12px var(--mono);color:var(--dim);letter-spacing:.2em;text-align:center;pointer-events:none}
+.cue b{display:block;color:var(--cy);font-weight:400;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+#hero{position:relative}
+.card,.dock{position:relative;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card::before,.card::after,.dock::before,.dock::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--cy);pointer-events:none}
+.card::before,.dock::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.card::after,.dock::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.card{width:min(390px,100%);padding:24px 28px 26px;box-sizing:border-box}
+.tag{display:flex;justify-content:space-between;font:normal 11px var(--mono);color:var(--cy);letter-spacing:.18em;margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.card .y{font:700 54px/1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.card .a{font:500 17px var(--disp);color:var(--hot);margin:10px 0 14px;letter-spacing:.04em}
+.card .a.c{color:var(--cool)}
+.card h2{font:700 21px/1.4 var(--kr);margin:0 0 8px}
+.card p{margin:0;color:var(--dim);font-size:15px}
+#explore{align-items:flex-end;padding-block:120px 32px}
+.hud{margin-bottom:14px}
+.hud .eyebrow{margin:0 0 4px}
+#year{font:800 clamp(48px,8vw,84px)/1 var(--disp);font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(95,227,255,.35),0 2px 16px #000}
+#anom{font:500 18px var(--disp);color:var(--hot);text-shadow:0 1px 8px #000;letter-spacing:.03em}
+.dock{padding:14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row button{padding:8px 16px;font-size:13px}
+.seg{display:flex;gap:2px;margin-left:auto}
+.seg button{padding:7px 14px;font-size:13px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:rgba(95,227,255,.2);color:var(--cy);box-shadow:inset 0 -2px 0 var(--cy)}
+.strip{position:relative;height:34px}
+#stripes{width:100%;height:100%;display:block}
+#slider{position:absolute;inset:0;width:100%;height:100%;margin:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer}
+#slider::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:46px;background:var(--cy);box-shadow:0 0 12px 2px rgba(95,227,255,.8)}
+#slider::-moz-range-thumb{width:4px;height:46px;background:var(--cy);border:0;border-radius:0;box-shadow:0 0 12px 2px rgba(95,227,255,.8)}
+#data{background:var(--bg);pointer-events:auto;padding-block:120px 90px}
+h3{font:700 clamp(24px,3.4vw,36px)/1.3 var(--kr);margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--dim);margin:0 0 30px;max-width:60ch}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart text{fill:var(--dim);font:12px var(--mono)}
+#tip{font:500 16px var(--disp);min-height:28px;font-variant-numeric:tabular-nums;color:var(--cy)}
+footer{background:var(--bg);pointer-events:auto;border-top:1px solid var(--line);padding-block:28px 40px;font-size:13px;color:var(--dim)}
+footer p{margin:0 0 8px;max-width:80ch}
+footer button{font-size:12px;padding:8px 16px;margin-top:8px}
+#load{position:fixed;right:24px;bottom:24px;z-index:6;font:normal 12px var(--mono);letter-spacing:.14em;color:var(--cy)}
+#cap{position:fixed;left:24px;right:24px;bottom:14%;z-index:6;text-align:center;font:700 clamp(24px,6vw,40px)/1.3 var(--kr);text-shadow:0 2px 14px #000;pointer-events:none}
+#shy{position:fixed;left:0;right:0;top:9%;z-index:6;text-align:center;font:800 clamp(56px,14vw,120px)/1 var(--disp);pointer-events:none;text-shadow:0 0 30px rgba(95,227,255,.4),0 2px 20px #000}
+#shy small{display:block;font-size:.3em;color:var(--hot);margin-top:10px}
+body.shorts header,body.shorts main,body.shorts footer,body.shorts .frame{visibility:hidden}
+body.shorts{overflow:hidden}
+.fut .seg{margin:0 0 16px}.fut .seg button{flex:1;padding:7px 6px;font-size:13px}
+#fs{width:100%;margin:0 0 14px;accent-color:var(--cy)}
+dl{margin:0;border-top:1px dashed var(--line);padding-top:10px}dt{font:normal 12px var(--kr);color:var(--dim)}dd{margin:0 0 8px;font-weight:700;font-size:16px;line-height:1.5}
+.card p.small{font-size:11px;line-height:1.6;margin-top:6px}
+@media (max-width:860px){.brand i,.tele div:first-child{display:none}}
+@media (max-width:760px){
+ .wrap{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+ .frame{display:none}
+ .bar{flex-wrap:wrap;gap:6px 12px;padding-block:10px 4px}
+ .tele{margin-left:auto;border:0;padding:0}
+ nav{order:3;width:100%;margin:0;justify-content:space-between}
+ nav a{padding:4px 2px;font-size:13px}
+ #hero{align-items:flex-start;padding-top:150px}
+ .chap{align-items:flex-end;padding-bottom:24px}
+ .card{width:100%;padding:16px 18px}.card .y{font-size:38px}.card h2{font-size:18px}.tag{margin-bottom:8px;padding-bottom:6px}
+ .fut h2,.fut p.small{display:none}.fut .seg{margin:0 0 10px}#fs{margin-bottom:8px}.fut dd{margin-bottom:4px;font-size:14px}
+ .seg{margin-left:0}
+ .cue{display:none}
+}
+.chap .card{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.chap:not(.on) .card{opacity:.18;transform:translateY(26px)}
+@media (prefers-reduced-motion:reduce){.chap .card{transition:none}.chap:not(.on) .card{transform:none}}
+.ev .card{--cy:#ffb347;border-color:rgba(255,179,71,.28)}
+.ev .tag{color:#ffb347;border-bottom-color:rgba(255,179,71,.28)}
+.ev .card .y{font-size:38px}
+.ev .geo{font:normal 12px var(--mono);color:var(--dim);letter-spacing:.12em;margin:6px 0 12px}
+.ev .src{display:block;margin-top:10px;font-size:12px;color:#7d8fae}
+@media (min-width:761px){.chap.r .card{margin-left:auto}}
+</style>
+</head>
+<body>
+
+<canvas id="c" role="img" aria-label="우주에서 본 3D 지구. 좌우로 끌어서 돌릴 수 있습니다."></canvas>
+
+<div id="warpfx"></div><div class="frame"></div>
+<header>
+ <div class="bar wrap">
+  <a class="brand" href="#hero"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6.5" fill="none" stroke="#5fe3ff" stroke-width="1.6"/><ellipse cx="16" cy="16" rx="14" ry="5" fill="none" stroke="#5fe3ff" stroke-opacity=".55" transform="rotate(-24 16 16)"/><circle cx="28.3" cy="10.6" r="1.8" fill="#ff7040"/></svg><span><b>더워지는 지구</b><i>TERRA THERMAL LOG</i></span></a>
+  <nav aria-label="구역"><a href="#story" data-nav="story"><i>01</i>기록</a><a href="#future" data-nav="future"><i>02</i>미래</a><a href="#explore" data-nav="explore"><i>03</i>탐험</a><a href="#data" data-nav="data"><i>04</i>데이터</a></nav>
+  <div class="tele"><div><span>시간 배속</span><b id="hr">×1</b></div><div><span>관측 연도</span><b id="hy">2025</b></div></div>
+ </div>
+ <div class="rail wrap"><div class="track" aria-hidden="true"><span style="left:0">1900</span><span style="left:25%">1950</span><span style="left:50%">2000</span><span class="nowm" style="left:62.5%">NOW</span><span style="left:75%">2050</span><span style="left:100%">2100</span><i id="trail"></i><b id="cursor"></b></div></div>
+</header>
+
+<main>
+<section id="hero" data-year="2025" data-lon="118" data-lat="20" data-heat="0" data-x="0.25" data-y="0.02" data-r="0.37" data-mx="0" data-my="0.24" data-mr="0.44" data-spin="1">
+ <div class="wrap"><div class="intro">
+  <p class="eyebrow">OBSERVATION LOG · 1900 → 2100</p>
+  <h1>지구는 1900년보다<br><em>약 1.3°C</em> 뜨겁습니다</h1>
+  <p>우주에서 내려다본 지구로 지난 125년의 기온 변화를 따라가 보세요.</p>
+  <div class="cta"><a class="btn primary" href="#story">125년 여행 시작</a><a class="btn" href="#explore">직접 돌려보기</a></div>
+ </div></div>
+ <div class="cue">스크롤하면 시간이 흐릅니다<b>▾</b></div>
+</section>
+
+<section id="story" class="chap" data-year="1909" data-lon="10" data-lat="25" data-heat="0.85" data-x="0.2" data-r="0.4" data-my="-0.17" data-mr="0.42">
+ <div class="wrap"><article class="card"><div class="tag"><span>LOG 1/4</span><span>OBSERVED</span></div><div class="y">1909</div><div class="a c">−0.23°C</div><h2>서늘했던 지구</h2><p>1900년 이후 가장 추웠던 해로 손꼽힙니다. 지도에는 푸른빛이 넓게 퍼져 있습니다.</p></article></div>
+</section>
+<section class="chap ev r" data-year="1934" data-lon="-100" data-lat="38" data-heat="0.9" data-x="-0.2" data-r="0.4" data-my="-0.17" data-mr="0.42">
+ <div class="wrap"><article class="card"><div class="tag"><span>EVENT 01/07</span><span>미국 대평원</span></div><div class="y">1934</div><div class="geo">38°N 100°W</div><h2>더스트볼</h2><p>극심한 가뭄과 폭염에 무리한 경작이 겹쳐 거대한 모래폭풍이 대평원을 덮었습니다.<span class="src">지구온난화 이전의 일로, 자연 변동과 땅 관리가 큰 원인이었습니다.</span></p></article></div>
+</section>
+<section class="chap" data-year="1944" data-lon="-95" data-lat="30" data-heat="0.85" data-x="0.2" data-r="0.4" data-my="-0.17" data-mr="0.42">
+ <div class="wrap"><article class="card"><div class="tag"><span>LOG 2/4</span><span>OBSERVED</span></div><div class="y">1944</div><div class="a">+0.45°C</div><h2>처음 나타난 뚜렷한 오름세</h2><p>1940년대에 기온이 한 차례 올랐다가, 이후 한동안 주춤합니다.</p></article></div>
+</section>
+<section class="chap r" data-year="1980" data-lon="20" data-lat="5" data-heat="0.85" data-x="-0.2" data-r="0.4" data-my="-0.17" data-mr="0.42">
+ <div class="wrap"><article class="card"><div class="tag"><span>LOG 3/4</span><span>OBSERVED</span></div><div class="y">1980</div><div class="a">+0.51°C</div><h2>멈추지 않는 상승의 시작</h2><p>이 무렵부터 오르는 흐름이 훨씬 가팔라집니다.</p></article></div>
+</section>
+<section class="chap ev r" data-year="1998" data-lon="146" data-lat="-18" data-heat="0.9" data-x="-0.2" data-r="0.4" data-my="-0.17" data-mr="0.42">
+ <div class="wrap"><article class="card"><div class="tag"><span>EVENT 02/07</span><span>그레이트배리어리프</span></div><div class="y">1998</div><div class="geo">18°S 146°E</div><h2>첫 전 지구적 산호 백화</h2><p>강한 엘니뇨로 바다가 뜨거워지며 세계 곳곳의 산호가 하얗게 죽어갔습니다. 당시 기록상 가장 더운 해였습니다.</p></article></div>
+</section>
+<section class="chap ev" data-year="2003" data-lon="4" data-lat="46" data-heat="0.9" data-x="0.2" data-r="0.4" data-my="-0.17" data-mr="0.42">
+ <div class="wrap"><article class="card"><div class="tag"><span>EVENT 03/07</span><span>서유럽</span></div><div class="y">2003</div><div class="geo">46°N 4°E</div><h2>유럽 폭염</h2><p>여름 폭염으로 7만 명 넘게 숨졌습니다.<span class="src">인간이 만든 온난화가 특정 기상 사건을 더 덥고 잦게 만들었다고 밝힌 첫 연구의 대상입니다.</span></p></article></div>
+</section>
+<section class="chap ev r" data-year="2012" data-lon="0" data-lat="82" data-heat="0.9" data-x="-0.2" data-r="0.4" data-my="-0.17" data-mr="0.42">
+ <div class="wrap"><article class="card"><div class="tag"><span>EVENT 04/07</span><span>북극해</span></div><div class="y">2012</div><div class="geo">82°N 0°</div><h2>북극 해빙 역대 최소</h2><p>9월 북극 바다 얼음 면적이 350만 km² 아래로 줄었습니다.<span class="src">2025년까지도 깨지지 않은 최저 기록입니다.</span></p></article></div>
+</section>
+<section class="chap ev" data-year="2018" data-lon="127.9" data-lat="37.7" data-heat="0.9" data-x="0.2" data-r="0.4" data-my="-0.17" data-mr="0.42">
+ <div class="wrap"><article class="card"><div class="tag"><span>EVENT 05/07</span><span>강원 홍천</span></div><div class="y">2018</div><div class="geo">37.7°N 127.9°E</div><h2>한반도 폭염</h2><p>8월 1일 홍천 41.0°C, 서울 39.6°C. 당시 관측 이래 가장 높은 기온이었습니다.</p></article></div>
+</section>
+<section class="chap ev r" data-year="2021" data-lon="-121.6" data-lat="50.2" data-heat="0.9" data-x="-0.2" data-r="0.4" data-my="-0.17" data-mr="0.42">
+ <div class="wrap"><article class="card"><div class="tag"><span>EVENT 06/07</span><span>캐나다 리턴</span></div><div class="y">2021</div><div class="geo">50.2°N 121.6°W</div><h2>북미 서부 열돔</h2><p>6월 29일 캐나다 리턴의 기온이 49.6°C까지 올랐습니다.<span class="src">연구진은 인간이 만든 기후변화 없이는 사실상 일어날 수 없었다고 분석했습니다.</span></p></article></div>
+</section>
+<section class="chap ev" data-year="2022" data-lon="68.5" data-lat="26" data-heat="0.9" data-x="0.2" data-r="0.4" data-my="-0.17" data-mr="0.42">
+ <div class="wrap"><article class="card"><div class="tag"><span>EVENT 07/07</span><span>파키스탄 신드</span></div><div class="y">2022</div><div class="geo">26°N 68.5°E</div><h2>파키스탄 대홍수</h2><p>기록적인 몬순 폭우로 1,300명 넘게 숨지고 3,300만 명 이상이 피해를 입었습니다.<span class="src">연구진은 온난화가 극한 강우를 키웠을 가능성이 크다고 봤습니다.</span></p></article></div>
+</section>
+<section class="chap" data-year="2024" data-lon="90" data-lat="68" data-heat="0.9" data-x="0.2" data-r="0.46" data-my="-0.17" data-mr="0.46">
+ <div class="wrap"><article class="card"><div class="tag"><span>LOG 4/4</span><span>OBSERVED</span></div><div class="y">2024</div><div class="a">+1.53°C</div><h2>북극이 가장 빠르게 뜨거워집니다</h2><p>2025년까지의 기록에서 가장 더운 해이자, 연평균으로 처음 1.5°C를 넘긴 해입니다. 북극은 지구 평균보다 몇 배 빠르게 더워지고 있습니다.</p></article></div>
+</section>
+
+<section id="future" class="chap" data-lon="110" data-lat="34" data-heat="0.95" data-x="0.2" data-r="0.4" data-my="-0.22" data-mr="0.36">
+ <div class="wrap"><article class="card fut">
+  <div class="tag"><span>FORECAST</span><span>IPCC AR6</span></div>
+  <h2>이대로 가면, 지구는?</h2>
+  <div class="seg" role="group" aria-label="미래 시나리오"><button data-sc="0" aria-pressed="false">크게 줄이면</button><button data-sc="1" aria-pressed="true">지금처럼</button><button data-sc="2" aria-pressed="false">더 많이 쓰면</button></div>
+  <div class="y" id="fy">2025</div><div class="a" id="fa"></div>
+  <input id="fs" type="range" min="2025" max="2100" value="2025" aria-label="미래 연도">
+  <dl><dt>50년에 한 번 오던 폭염</dt><dd id="i1"></dd><dt>산호초</dt><dd id="i2"></dd><dt>해수면 상승 (2100년)</dt><dd id="i3"></dd></dl>
+  <p class="small">아래 세 항목은 세기말 기준의 IPCC 전망입니다. 폭염 빈도는 1850–1900년, 해수면은 1995–2014년과 비교합니다.</p>
+ </article></div>
+</section>
+
+<section id="explore" data-lon="127" data-lat="30" data-x="0" data-y="-0.09" data-r="0.33" data-my="-0.14" data-mr="0.44">
+ <div class="wrap">
+  <div class="hud"><div><p class="eyebrow">MANUAL CONTROL</p><div id="year">2025</div><div id="anom"></div></div></div>
+  <div class="dock">
+   <div class="row">
+    <button id="play">125년 재생</button><button data-go="127.5,36">한국</button><button data-go="0,80">북극</button><button data-go="-60,-8">아마존</button>
+    <div class="seg" role="group" aria-label="지도 종류"><button data-layer="sat" aria-pressed="false">위성</button><button data-layer="heat" aria-pressed="true">온도</button><button data-layer="night" aria-pressed="false">야경</button></div>
+   </div>
+   <div class="strip"><canvas id="stripes" width="126" height="1"></canvas><input id="slider" type="range" min="1900" max="2025" value="2025" aria-label="연도"></div>
+  </div>
+ </div>
+</section>
+
+<section id="data">
+ <div class="wrap chart">
+  <h3>해마다 쌓인 온도</h3>
+  <p class="sub">산업화 이전(1850–1900년)과 비교한 전 지구 연평균 기온. 점선은 2100년까지의 세 가지 전망입니다.</p>
+  <div id="tip"></div>
+  <svg id="bars" viewBox="0 0 1100 360" role="img" aria-label="1900년부터 2025년까지의 연평균 기온 막대그래프와 2100년까지의 전망선"></svg>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+ <p>과거: NASA GISTEMP v4 연평균에 0.25°C를 더해 산업화 이전 기준으로 환산한 근삿값. 미래: IPCC AR6의 SSP1-2.6, SSP2-4.5, SSP5-8.5 중앙 추정치를 이은 선으로, 해마다의 예측이 아닙니다. 산호초: IPCC 1.5°C 특별보고서. 사건: World Weather Attribution, 미국 NSIDC, 기상청 등 보도 자료 요약. 지구 영상: NASA Blue Marble 등 (three-globe 배포본).</p>
+ <p>지구 위의 지역별 온도 색은 이해를 돕기 위한 연출이며 실제 관측 지도가 아닙니다. 구름과 야경도 특정 연도의 모습이 아닙니다.</p>
+ <button id="shorts">숏츠 모드 재생</button>
+</div></footer>
+
+<div id="shy" hidden></div><div id="cap" aria-live="polite"></div><div id="load">LOADING TERRA…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=[-0.09, -0.16, -0.28, -0.38, -0.47, -0.26, -0.22, -0.38, -0.42, -0.48, -0.43, -0.44, -0.36, -0.35, -0.16, -0.14, -0.36, -0.46, -0.3, -0.28, -0.27, -0.19, -0.28, -0.27, -0.27, -0.22, -0.11, -0.22, -0.2, -0.36, -0.16, -0.09, -0.16, -0.29, -0.13, -0.2, -0.15, -0.03, -0.0, -0.02, 0.12, 0.18, 0.06, 0.09, 0.2, 0.1, -0.07, -0.03, -0.11, -0.11, -0.17, -0.07, 0.01, 0.08, -0.13, -0.14, -0.19, 0.05, 0.06, 0.03, -0.03, 0.06, 0.03, 0.05, -0.2, -0.11, -0.06, -0.02, -0.08, 0.05, 0.03, -0.08, 0.01, 0.16, -0.07, -0.01, -0.1, 0.18, 0.07, 0.16, 0.26, 0.32, 0.14, 0.32, 0.15, 0.12, 0.18, 0.32, 0.39, 0.27, 0.45, 0.41, 0.22, 0.23, 0.31, 0.45, 0.33, 0.47, 0.61, 0.38, 0.4, 0.54, 0.63, 0.62, 0.54, 0.68, 0.64, 0.67, 0.55, 0.66, 0.73, 0.61, 0.65, 0.68, 0.75, 0.9, 1.01, 0.92, 0.85, 0.98, 1.01, 0.85, 0.89, 1.17, 1.28, 1.19], Y0=1900, Y1=Y0+T.length-1, $=id=>document.getElementById(id), D=Math.PI/180;
+const OFF=.25, SC=[
+ {c:'#7fd1a0',mid:1.7,end:1.8,heat:'약 9~14배 자주',coral:'70~99% 사라짐',sea:'0.32~0.62 m'},
+ {c:'#ffb14a',mid:2.0,end:2.7,heat:'14배 이상 자주',coral:'99% 넘게 사라짐',sea:'0.44~0.76 m'},
+ {c:'#ff4d4d',mid:2.4,end:4.4,heat:'39배 이상 자주',coral:'99% 넘게 사라짐',sea:'0.63~1.01 m'}];
+let sc=1;
+const future=(y,i=sc)=>{const P=[[Y1,T[T.length-1]],[2050,SC[i].mid-OFF],[2090,SC[i].end-OFF],[2101,SC[i].end-OFF]];let k=0;while(k<2&&y>P[k+1][0])k++;const [a,u]=P[k],[b,v]=P[k+1];return u+(v-u)*Math.min(1,(y-a)/(b-a))};
+const temp=y=>{if(y>Y1)return future(y);const i=Math.min(T.length-1,Math.max(0,y-Y0)),a=Math.floor(i),b=Math.min(T.length-1,a+1);return T[a]+(T[b]-T[a])*(i-a)};
+const fmt=raw=>{const v=raw+OFF;return (v>=0?'+':'−')+Math.abs(v).toFixed(2)+'°C'};
+const color=v=>{const S=[[-.5,[37,99,235]],[-.2,[111,177,255]],[.1,[205,214,230]],[.45,[251,166,80]],[.9,[232,68,40]],[1.3,[153,20,35]]];let i=0;while(i<S.length-2&&v>S[i+1][0])i++;const [a,c]=S[i],[b,d]=S[i+1],k=Math.min(1,Math.max(0,(v-a)/(b-a)));return `rgb(${c.map((n,j)=>Math.round(n+(d[j]-n)*k))})`};
+
+// stripes + chart
+{const g=$('stripes').getContext('2d');T.forEach((v,x)=>{g.fillStyle=color(v);g.fillRect(x,0,1,1)});
+const sv=$('bars'),W=Math.round(Math.max(340,Math.min(1100,sv.clientWidth||1100))),N=2101-Y0,bw=(W-50)/N,x=i=>46+i*bw,y=v=>330-(v+.4)/5*310,ly=raw=>y(raw+OFF);let s='';
+for(const v of [0,1,2,3,4])s+=`<line x1="46" x2="${W-4}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff${v?'14':'55'}"/><text x="38" y="${y(v)+4}" text-anchor="end">${v?'+':''}${v}</text>`;
+T.forEach((v,i)=>s+=`<rect x="${x(i)}" y="${Math.min(ly(v),y(0))}" width="${Math.max(1.2,bw-1)}" height="${Math.max(1,Math.abs(ly(v)-y(0)))}" fill="${color(v)}"/>`);
+SC.forEach((q,n)=>{let d='';for(let k=Y1;k<=2100;k++)d+=(d?'L':'M')+x(k-Y0).toFixed(1)+' '+ly(future(k,n)).toFixed(1);s+=`<path d="${d}" fill="none" stroke="${q.c}" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${W-4}" y="${y(q.end)-8}" text-anchor="end" style="fill:${q.c}">${['크게 줄이면','지금처럼','더 많이 쓰면'][n]} +${q.end}°</text>`});
+for(let k=1900;k<=2060;k+=W<600?80:40)s+=`<text x="${x(k-Y0)}" y="352" text-anchor="middle">${k}</text>`;s+=`<text x="${W-4}" y="352" text-anchor="end">2100</text>`;
+sv.setAttribute('viewBox',`0 0 ${W} 360`);sv.innerHTML=s;
+const show=i=>$('tip').textContent=Y0+i<=Y1?`${Y0+i}년  ${fmt(T[i])}`:`${Y0+i}년 전망  `+SC.map((q,n)=>fmt(future(Y0+i,n))).join(' / ');show(Y1-Y0);
+sv.onpointermove=sv.onpointerdown=e=>{const r=sv.getBoundingClientRect(),i=Math.floor(((e.clientX-r.left)/r.width*W-46)/bw);if(i>=0&&i<N)show(i)};}
+
+const canvas=$('c');let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true})}catch(e){$('load').textContent='이 브라우저에서는 3D 화면을 표시할 수 없습니다.';throw e}
+const PR=Math.min(devicePixelRatio,2);renderer.setPixelRatio(PR);renderer.setClearColor(0x01030a);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,420);scene.add(cam);
+const mgr=new THREE.LoadingManager(()=>$('load').hidden=true);mgr.onError=()=>$('load').textContent='지구 이미지를 불러오지 못했습니다. 새로고침해 주세요.';
+const L=new THREE.TextureLoader(mgr),aniso=renderer.capabilities.getMaxAnisotropy();
+const tx=n=>{const t=L.load('tex/'+n+'.jpg');t.anisotropy=aniso;t.wrapS=THREE.RepeatWrapping;return t};
+const SUN0=new THREE.Vector3(-.55,.35,.76).normalize();
+const U={day:{value:tx('day')},night:{value:tx('night')},water:{value:tx('water')},topo:{value:tx('topo')},clouds:{value:tx('clouds')},g:{value:T[T.length-1]},heat:{value:0},lights:{value:0},drift:{value:0},sun:{value:SUN0.clone()},time:{value:0},warp:{value:0},pr:{value:PR}};
+const NOISE=`float h(vec3 q){return fract(sin(dot(q,vec3(127.1,311.7,74.7)))*43758.5453);}
+float ns(vec3 q){vec3 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 q){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(q);q=q*2.03+1.7;a*=.5;}return s;}`;
+const vs=`varying vec2 vUv;varying vec3 p;varying vec3 n;varying vec3 e;void main(){vUv=uv;p=normalize(position);n=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);e=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
+const earth=new THREE.Mesh(new THREE.SphereGeometry(1,160,120),new THREE.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:`
+uniform sampler2D day,night,water,topo,clouds;uniform float g,heat,lights,drift;uniform vec3 sun;varying vec2 vUv;varying vec3 p,n,e;
+${NOISE}
+vec3 ramp(float t){if(t<-1.)return mix(vec3(.05,.2,.75),vec3(.2,.55,1.),clamp(t+2.,0.,1.));if(t<0.)return mix(vec3(.2,.55,1.),vec3(.55,.68,.85),t+1.);if(t<1.)return mix(vec3(.55,.68,.85),vec3(1.,.68,.2),t);if(t<2.)return mix(vec3(1.,.68,.2),vec3(.95,.22,.08),t-1.);if(t<4.)return mix(vec3(.95,.22,.08),vec3(.45,.0,.08),(t-2.)/2.);return mix(vec3(.45,.0,.08),vec3(.22,.0,.2),clamp((t-4.)/4.,0.,1.));}
+void main(){
+ vec2 du=vec2(1./2048.,0.),dv=vec2(0.,1./1024.);
+ float sea=texture2D(water,vUv).r;
+ vec3 base=texture2D(day,vUv).rgb;base=pow(base,vec3(.92))*1.12;
+ float relief=(texture2D(topo,vUv-du).r-texture2D(topo,vUv+du).r)+(texture2D(topo,vUv+dv).r-texture2D(topo,vUv-dv).r);
+ float nl=dot(n,sun);float lit=smoothstep(-.18,.55,nl);
+ vec3 c=base*(.07+1.08*lit)*(1.+clamp(relief*2.2,-.35,.35)*(1.-sea));
+ float spec=pow(max(dot(reflect(-sun,n),normalize(e)),0.),28.);c+=vec3(.55,.65,.8)*spec*sea*.45*lit;
+ vec3 city=texture2D(night,vUv).rgb;city=max(city-.12,0.)*1.9*vec3(1.,.82,.55);
+ float dark=max(1.-smoothstep(-.1,.3,nl),lights);
+ c=mix(c,base*.12,lights)+city*dark;
+ float amp=mix(1.3,.75,sea)+2.2*smoothstep(.72,.97,p.y)+.5*smoothstep(.85,1.,-p.y);
+ vec3 na=p-normalize(vec3(.47,.79,.39));amp*=1.-.9*exp(-22.*dot(na,na));
+ float w=ns(p*3.+g*1.7)*.65+ns(p*7.-g*2.3)*.35;
+ vec3 hc=ramp(g*amp+(w-.5)*1.3);
+ float coast=clamp((abs(texture2D(water,vUv+du).r-texture2D(water,vUv-du).r)+abs(texture2D(water,vUv+dv).r-texture2D(water,vUv-dv).r)),0.,1.);
+ float lum=dot(base,vec3(.3,.6,.1));
+ vec3 ht=hc*(.62+.7*lum)*(.3+.85*lit)+coast*.28;
+ c=mix(c,ht,heat*.86);
+ vec2 cu=vUv+vec2(drift,0.);
+ float cl=texture2D(clouds,cu).r,sh=texture2D(clouds,cu+vec2(.0025,-.0025)).r;
+ float ca=cl*(1.-heat*.8)*(1.-lights*.85);
+ c*=1.-sh*.28*lit*(1.-heat*.8);
+ c=mix(c,vec3(1.)*(.05+1.02*lit),ca*.88);
+ float rim=pow(1.-max(dot(n,normalize(e)),0.),3.);
+ vec3 air=mix(vec3(.25,.55,1.),vec3(1.,.4,.2),heat*clamp(g,0.,1.));
+ c+=air*rim*(.15+.85*lit);
+ gl_FragColor=vec4(c,1.);
+}`}));
+const spin=new THREE.Group();spin.add(earth);scene.add(spin);
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.14,96,64),new THREE.ShaderMaterial({uniforms:U,side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,vertexShader:vs,
+fragmentShader:`uniform float g,heat;uniform vec3 sun;varying vec3 n;void main(){float i=pow(clamp(-n.z/.48,0.,1.),2.6);float lit=smoothstep(-.5,.8,dot(vec3(n.x,n.y,0.),sun));vec3 c=mix(vec3(.25,.55,1.),vec3(1.,.4,.2),heat*clamp(g,0.,1.));gl_FragColor=vec4(c,i*(.2+.75*lit));}`})));
+
+// moon
+const moon=new THREE.Mesh(new THREE.SphereGeometry(.13,64,48),new THREE.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:`uniform vec3 sun;varying vec3 p,n;${NOISE}
+void main(){float m=fb(p*3.2);float cr=smoothstep(.62,.7,ns(p*9.))*.5+smoothstep(.66,.72,ns(p*21.+4.))*.35;
+vec3 c=vec3(.62,.61,.6)*(.55+.6*m)-vec3(.2)*smoothstep(.5,.62,fb(p*1.6+9.))-cr*.12;
+float lit=smoothstep(-.05,.35,dot(n,sun));gl_FragColor=vec4(c*(.02+1.05*lit),1.);}`}));
+scene.add(moon);
+
+// deep sky: milky way band, nebula, twinkling stars
+const GN=new THREE.Vector3(.6,.8,.05).normalize();
+const sky=new THREE.Group();scene.add(sky);
+sky.add(new THREE.Mesh(new THREE.SphereGeometry(330,64,40),new THREE.ShaderMaterial({uniforms:U,side:THREE.BackSide,depthWrite:false,
+vertexShader:`varying vec3 vd;void main(){vd=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform float warp;varying vec3 vd;${NOISE}
+void main(){vec3 d=normalize(vd);vec3 gn=normalize(vec3(.6,.8,.05));float b=dot(d,gn);float band=exp(-b*b/.03);
+float f=fb(d*3.5),f2=fb(d*9.+3.),dust=smoothstep(.45,.72,fb(d*6.+7.));
+vec3 mw=mix(vec3(.22,.28,.55),vec3(.9,.78,.66),f)*band*(.3+.7*f2);mw*=1.-.7*dust*band;
+vec3 core=normalize(vec3(-.55,.4,-.73));mw+=vec3(1.,.78,.55)*pow(max(dot(d,core),0.),7.)*band*.9;
+float neb=smoothstep(.52,.85,fb(d*2.1+11.));vec3 nc=mix(vec3(.55,.12,.5),vec3(.08,.38,.6),fb(d*1.4+2.));
+vec3 c=mw*.2+nc*neb*.085;gl_FragColor=vec4(c*(1.-warp*.45),1.);}`})));
+{let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647,N=3200,P=[],SZ=[],PH=[],C=[];
+ const v=new THREE.Vector3();
+ for(let i=0;i<N;i++){const z=r()*2-1,a=r()*6.283,q=Math.sqrt(1-z*z);v.set(q*Math.cos(a),q*Math.sin(a),z);if(r()<.45){v.addScaledVector(GN,-v.dot(GN)*.88).normalize()}
+  v.multiplyScalar(300);P.push(v.x,v.y,v.z);const big=r();SZ.push(big>.985?3.4+r()*1.6:.8+Math.pow(r(),3)*2.2);PH.push(r());
+  const t=r();C.push(...(t<.25?[.7,.82,1]:t<.8?[1,1,1]:t<.93?[1,.9,.72]:[1,.72,.55]))}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('sz',new THREE.Float32BufferAttribute(SZ,1));g.setAttribute('ph',new THREE.Float32BufferAttribute(PH,1));g.setAttribute('col',new THREE.Float32BufferAttribute(C,3));
+ sky.add(new THREE.Points(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`attribute float sz,ph;attribute vec3 col;uniform float time,pr,warp;varying vec3 vc;varying float va,vs;
+ void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);float tw=.7+.3*sin(time*(1.2+fract(ph*7.)*3.)+ph*40.);
+ vs=sz;gl_PointSize=sz*pr*(1.+warp*.5)*(sz>3.?2.2:1.);vc=col;va=tw*(1.-warp*.35);}`,
+ fragmentShader:`varying vec3 vc;varying float va,vs;void main(){vec2 q=gl_PointCoord-.5;float r=length(q);float a=smoothstep(.5,0.,r);a*=a;
+ if(vs>3.){a=pow(smoothstep(.5,0.,r),5.)*2.+(exp(-abs(q.x)*70.)+exp(-abs(q.y)*70.))*smoothstep(.5,.05,r)*.7;}
+ gl_FragColor=vec4(vc*va*a*1.3,1.);}`})))}
+
+// passing galaxies
+function galaxyTex(seed,inner,outer,arms){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.translate(256,256);g.globalCompositeOperation='lighter';
+ let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647,gs=()=>(r()+r()+r()-1.5)/1.5,mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));
+ const hg=g.createRadialGradient(0,0,0,0,0,240);hg.addColorStop(0,'rgba(140,160,255,.16)');hg.addColorStop(1,'rgba(140,160,255,0)');g.fillStyle=hg;g.fillRect(-256,-256,512,512);
+ for(let i=0;i<11000;i++){const t=Math.pow(r(),.75),ang=(i%arms)*2*Math.PI/arms+t*5.4+gs()*.32,rad=t*215+gs()*7,j=t*20;
+  const [R,G,B]=mix(inner,outer,t);g.fillStyle=`rgba(${R},${G},${B},${(.05+.12*(1-t)).toFixed(3)})`;g.fillRect(Math.cos(ang)*rad+gs()*j,Math.sin(ang)*rad+gs()*j,1.7,1.7)}
+ for(let i=0;i<140;i++){const t=.3+r()*.6,ang=(i%arms)*2*Math.PI/arms+t*5.4+gs()*.2,rad=t*215;g.fillStyle='rgba(255,120,180,.35)';g.beginPath();g.arc(Math.cos(ang)*rad,Math.sin(ang)*rad,1.2+r()*1.4,0,7);g.fill()}
+ const cg=g.createRadialGradient(0,0,0,0,0,95);cg.addColorStop(0,'rgba(255,244,222,1)');cg.addColorStop(.22,'rgba(255,214,170,.42)');cg.addColorStop(1,'rgba(255,200,150,0)');g.fillStyle=cg;g.fillRect(-256,-256,512,512);
+ return new THREE.CanvasTexture(c)}
+const GAL=[galaxyTex(3,[255,226,190],[120,160,255],2),galaxyTex(29,[255,236,210],[170,140,255],3)];
+const gal=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:GAL[0],transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+gal.visible=false;scene.add(gal);let G=null,nextGal=5;
+function spawnGalaxy(){const dir=Math.random()<.5?1:-1;G={p:0,dur:32+Math.random()*10,y0:(Math.random()-.5)*.36,y1:(Math.random()-.5)*.36,dir,size:30+Math.random()*16,tilt:.5+Math.random()*.7,roll:Math.random()*6,spinv:(Math.random()-.5)*.04};
+ gal.material.map=GAL[Math.random()*GAL.length|0];gal.material.needsUpdate=true;gal.scale.set(G.size,G.size,1);gal.visible=true}
+
+// shooting stars
+const shoot=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+shoot.geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Array(6).fill(0),3));
+shoot.geometry.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1,0,0,0],3));shoot.visible=false;scene.add(shoot);let S=null,nextShoot=3;
+
+// warp streaks (camera space)
+const WN=460,wpos=new Float32Array(WN*6),wcol=new Float32Array(WN*6),wsd=[];
+for(let i=0;i<WN;i++){const a=Math.random()*6.283,r=7+Math.pow(Math.random(),.6)*80;wsd.push({x:Math.cos(a)*r,y:Math.sin(a)*r,z:-8-Math.random()*250})}
+const streaks=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+streaks.geometry.setAttribute('position',new THREE.BufferAttribute(wpos,3));streaks.geometry.setAttribute('color',new THREE.BufferAttribute(wcol,3));streaks.frustumCulled=false;streaks.visible=false;cam.add(streaks);
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const secs=[...document.querySelectorAll('section[data-lon]')],explore=$('explore'),anchors=secs.filter(s=>s!==explore);
+let shown=null,active=null,year=Y1,playing=false,layer='heat',drag=null,user=false,shorts=null,target={lon:118,lat:20},cur=null,navOn=null;
+const num=(el,k,d)=>el.dataset[k]===undefined?d:+el.dataset[k];
+function setLayer(l){layer=l;document.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layer===l))}
+function setPlaying(v){playing=v;$('play').textContent=v?'일시정지':'125년 재생'}
+document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>setLayer(b.dataset.layer));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [lon,lat]=b.dataset.go.split(',').map(Number);target={lon,lat};user=false});
+$('play').onclick=()=>{if(!playing){if(year>=Y1)year=Y0;setLayer('heat')}setPlaying(!playing)};
+$('slider').oninput=e=>{year=+e.target.value;setPlaying(false);setLayer('heat')};
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];user=true;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drag)return;spin.rotation.y+=(e.clientX-drag[0])*.006;spin.rotation.x=Math.max(-1.3,Math.min(1.3,spin.rotation.x+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+
+let fy=Y1,fplay=false;
+function setSc(i){sc=i;document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sc===i));$('i1').textContent=SC[i].heat;$('i2').textContent=SC[i].coral;$('i3').textContent=SC[i].sea}
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{setSc(+b.dataset.sc);fy=Y1;fplay=true});
+$('fs').oninput=e=>{fy=+e.target.value;fplay=false};
+setSc(1);
+function pick(){const mid=innerHeight/2;let best=null;for(const s of [...secs,$('data')]){const r=s.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)best=s}
+ if(!best)best=scrollY<mid?secs[0]:(active||secs[0]);
+ const nv=best.id==='data'?'data':best===explore?'explore':best.id==='future'?'future':best.classList.contains('chap')?'story':'';
+ if(nv!==navOn){navOn=nv;document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===nv?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))}
+ if(best!==shown){shown&&shown.classList.remove('on');best.classList.add('on');shown=best}
+ if(best===active||best.id==='data')return;active=best;user=false;
+ target={lon:num(best,'lon',118),lat:num(best,'lat',20)};setPlaying(false);
+ if(best.id==='future'){fy=reduce?2100:Y1;fplay=!reduce}
+ if(best===explore){setLayer('heat');year=+$('slider').value}}
+const sstep=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)};
+const KEYS=[['y','year',Y1],['h','heat',0],['lon','lon',118],['lat','lat',20],['x','x',0],['yy','y',0],['r','r',.4],['mx','mx',0],['my','my',0],['mr','mr',.42]];
+function scrollTime(){const mid=innerHeight/2,A=anchors.map(el=>{const r=el.getBoundingClientRect(),o={c:r.top+r.height/2};for(const [k,d,def] of KEYS)o[k]=num(el,d,def);if(el.id==='future')o.y=fy;return o});
+ const out={w0:0};let i=0,t=0;
+ if(mid<=A[0].c){t=0}else if(mid>=A[A.length-1].c){i=A.length-1;t=0}else{while(mid>=A[i+1].c)i++;t=sstep(.18,.82,(mid-A[i].c)/(A[i+1].c-A[i].c))}
+ const P=A[i],Q=A[Math.min(i+1,A.length-1)];
+ for(const [k] of KEYS)out[k]=P[k]+(Q[k]-P[k])*t;
+ let dl=((Q.lon-P.lon+540)%360)-180;out.lon=P.lon+dl*t;
+ out.w0=i===0?1-t:0;return out}
+// scene paging: one gesture = one scene, eased glide between them
+const stops=[...document.querySelectorAll('main>section')],dataSec=$('data');
+let glide=null,acc=0,lastWheel=0,quietOK=true,touchY=null;
+const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function idx(){let b=0,d=1e9;stops.forEach((s,i)=>{const v=Math.abs(s.offsetTop-scrollY);if(v<d){d=v;b=i}});return b}
+function goTo(i){i=Math.max(0,Math.min(stops.length-1,i));const y1=stops[i].offsetTop,y0=scrollY;if(Math.abs(y1-y0)<2)return;
+ if(reduce){scrollTo(0,y1);return}const dur=Math.min(1500,700+Math.abs(y1-y0)/innerHeight*450);glide={y0,y1,t0:performance.now(),dur};quietOK=false;
+ const step=now=>{if(!glide)return;const t=Math.min(1,(now-glide.t0)/glide.dur);scrollTo(0,glide.y0+(glide.y1-glide.y0)*easeIO(t));if(t<1)requestAnimationFrame(step);else glide=null};requestAnimationFrame(step)}
+const paged=dir=>!shorts&&(scrollY<dataSec.offsetTop-1||(scrollY<=dataSec.offsetTop+1&&dir<0));
+addEventListener('wheel',e=>{const dir=Math.sign(e.deltaY);if(!dir||e.ctrlKey||!paged(dir))return;e.preventDefault();
+ const now=performance.now(),gap=now-lastWheel;lastWheel=now;
+ if(glide)return;if(!quietOK){if(gap>160)quietOK=true;else return}
+ acc+=e.deltaY*(e.deltaMode===1?30:1);if(Math.abs(acc)>=36){goTo(idx()+Math.sign(acc));acc=0}else setTimeout(()=>acc=0,220)},{passive:false});
+addEventListener('touchstart',e=>{touchY=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(touchY===null||e.target.closest('input,.chart'))return;const dy=touchY-e.touches[0].clientY;if(paged(Math.sign(dy)||1))e.preventDefault()},{passive:false});
+addEventListener('touchend',e=>{if(touchY===null)return;const dy=touchY-e.changedTouches[0].clientY;touchY=null;if(Math.abs(dy)>40&&!glide&&paged(Math.sign(dy))&&!e.target.closest('input'))goTo(idx()+Math.sign(dy))});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const k={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key];if(!k||!paged(k))return;e.preventDefault();if(!glide)goTo(idx()+k)});
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));const i=stops.indexOf(t);if(i<0)return;e.preventDefault();goTo(i)}));
+addEventListener('resize',()=>{if(!glide&&scrollY<dataSec.offsetTop)scrollTo(0,stops[idx()].offsetTop)});
+function startShorts(){shorts={t:0};scrollTo({top:0,behavior:'instant'});document.body.classList.add('shorts');$('shy').hidden=false;setPlaying(false);year=Y0;target={lon:20,lat:20};user=false}
+function stopShorts(){shorts=null;document.body.classList.remove('shorts');$('shy').hidden=true;$('cap').textContent='';active=null}
+$('shorts').onclick=startShorts;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&shorts)stopShorts()});
+canvas.addEventListener('click',()=>{if(shorts&&shorts.t>1)stopShorts()});
+function resize(){renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}addEventListener('resize',resize);resize();
+
+const fmtRate=x=>x<2?'×1':x>=1e8?'×'+(x/1e8).toFixed(x>=1e9?0:1)+'억':x>=1e4?'×'+Math.round(x/1e4).toLocaleString('ko-KR')+'만':'×'+Math.round(x).toLocaleString('ko-KR');
+let lonDrift=0,last=performance.now(),first=true,prevY=null,yps=0,warp=0,wdir=1,lastScroll=scrollY,sunAng=0,skyAng=0,moonAng=-.5,clock=0,hyT='',hrT='',curT='';
+const SECY=31557600,tmp=new THREE.Vector3();
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000)||.016;last=now;clock+=dt;
+ const w=canvas.clientWidth,h=canvas.clientHeight,mob=w<=760;
+ let shownYear,heat,lights=0,o,direct=false;
+ if(shorts){const t=shorts.t+=dt;sc=1;
+  year=t<10?Y0+Math.min(1,Math.max(0,(t-2.5)/7.5))*(Y1-Y0):Y1+Math.min(1,Math.max(0,(t-11.5)/6))*(2100-Y1);
+  if(t<17.5)target.lon+=dt*22;else target={lon:127.5,lat:34};
+  heat=1;shownYear=year;direct=true;o={x:0,y:.03,r:mob?.46:.34};
+  $('shy').innerHTML=`${Math.floor(year)}<small>${fmt(temp(year))}</small>`;
+  $('cap').textContent=t<2.5?'1900년의 지구':t<10?'125년 동안 무슨 일이?':t<17.5?'지금처럼 계속된다면?':'2100년, 우리가 사는 곳';
+  if(t>22){stopShorts();setSc(1)}
+ }else{
+  pick();const a=active||secs[0];
+  if(a===explore){if(playing){year=Math.min(Y1,year+dt*9);if(year>=Y1)setPlaying(false);$('slider').value=Math.floor(year)}shownYear=year;direct=playing;heat=layer==='heat'?1:0;lights=layer==='night'?1:0}
+  if(a!==explore){if(a.id==='future'){if(fplay){fy=Math.min(2100,fy+dt*11);if(fy>=2100)fplay=false}$('fs').value=Math.floor(fy);$('fy').textContent=Math.floor(fy);$('fa').textContent='산업화 이전보다 '+fmt(temp(fy))}
+   const st=scrollTime();shownYear=st.y;heat=st.h;direct=true;if(!reduce&&st.w0>=1)lonDrift=(lonDrift+dt*4)%360;
+   o=mob?{x:st.mx,y:st.my,r:st.mr}:{x:st.x,y:st.yy,r:st.r};if(!user)target={lon:st.lon-(lonDrift>180?lonDrift-360:lonDrift)*st.w0,lat:st.lat}}
+  else o=mob?{x:num(a,'mx',0),y:num(a,'my',0),r:num(a,'mr',.42)}:{x:num(a,'x',0),y:num(a,'y',0),r:num(a,'r',.4)};
+ }
+ const k=first||reduce?1:1-Math.pow(.12,dt);
+ cur=cur||{year:shownYear,heat,lights,...o};
+ for(const [key,v] of Object.entries({year:shownYear,heat,lights,x:o.x,y:o.y,r:o.r}))cur[key]+=(v-cur[key])*(key==='year'&&direct?1:k);
+ // time-warp: driven by how fast the observed year is moving
+ if(prevY===null)prevY=cur.year;
+ const raw=(cur.year-prevY)/dt;prevY=cur.year;yps+=(raw-yps)*(1-Math.pow(.004,dt));
+ const sv=Math.abs(scrollY-lastScroll)/dt;lastScroll=scrollY;
+ let wt=reduce||first?0:Math.min(.8,Math.max(Math.abs(yps)/150,sv/14000));
+ if(Math.abs(yps)>1)wdir=Math.sign(yps);
+ warp+=(wt-warp)*(1-Math.pow(wt>warp?.004:.35,dt));
+ const wd=warp*wdir;
+ if(!user&&!drag){let ty=-(target.lon+90)*D;const tx=target.lat*D;ty+=Math.round((spin.rotation.y-ty)/(2*Math.PI))*2*Math.PI;spin.rotation.x+=(tx-spin.rotation.x)*k;spin.rotation.y+=(ty-spin.rotation.y)*k}
+ U.g.value=temp(cur.year);U.heat.value=cur.heat;U.lights.value=cur.lights;U.warp.value=warp;if(!reduce)U.time.value=clock;
+ // days fly by: sun circles, clouds race, moon whips around, sky wheels
+ if(!reduce){sunAng+=dt*wd*7;if(warp<.06){const tg=Math.round(sunAng/6.283)*6.283;sunAng+=(tg-sunAng)*(1-Math.pow(.2,dt))}
+  U.drift.value+=dt*(.0022+wd*.12);skyAng+=dt*(.004+wd*.4);moonAng+=dt*(.045+wd*3.4)}
+ const cs=Math.cos(sunAng),sn=Math.sin(sunAng);U.sun.value.set(SUN0.x*cs+SUN0.z*sn,SUN0.y,-SUN0.x*sn+SUN0.z*cs);
+ sky.quaternion.setFromAxisAngle(GN,skyAng);
+ moon.position.set(Math.cos(moonAng)*2.3,Math.sin(moonAng)*.38+.2,Math.sin(moonAng)*1.1-1.1);
+ // camera: dolly-zoom kick while warping (globe keeps its size, space stretches)
+ cam.fov=30+warp*10;
+ const rpx=cur.r*Math.min(w,h*(mob?.85:1.1)),tan=Math.tan(cam.fov*D/2);
+ cam.position.z=Math.sqrt(Math.pow(h/(2*tan*rpx),2)+1);
+ cam.aspect=w/h;cam.setViewOffset(w,h,-cur.x*w,-cur.y*h,w,h);
+ // streaks
+ streaks.visible=warp>.02;
+ if(streaks.visible){const len=3+warp*70,spd=warp*300*wdir,hc=wdir>0?[.7,.95,1]:[1,.72,.45];
+  for(let i=0;i<WN;i++){const q=wsd[i];q.z+=spd*dt;if(q.z>-6)q.z-=252;if(q.z<-258)q.z+=252;const j=i*6;
+   wpos[j]=q.x;wpos[j+1]=q.y;wpos[j+2]=q.z;wpos[j+3]=q.x;wpos[j+4]=q.y;wpos[j+5]=q.z-len*wdir;
+   wcol[j]=hc[0];wcol[j+1]=hc[1];wcol[j+2]=hc[2];wcol[j+3]=wcol[j+4]=wcol[j+5]=0}
+  streaks.geometry.attributes.position.needsUpdate=true;streaks.geometry.attributes.color.needsUpdate=true;streaks.material.opacity=Math.min(1,warp*1.3)}
+ $('warpfx').style.opacity=(warp*.85).toFixed(3);
+ if(wdir>0)$('warpfx').style.setProperty('--wc','rgba(95,227,255,.42)');else $('warpfx').style.setProperty('--wc','rgba(255,150,80,.42)');
+ // ambient: galaxies drift past now and then, shooting stars
+ if(!reduce){
+  if(!G&&clock>nextGal)spawnGalaxy();
+  if(G){G.p+=dt/G.dur*(1+warp*7);const p=G.p,x=(p*1.5-.75)*G.dir,y=G.y0+(G.y1-G.y0)*p;
+   tmp.set(x,y,-1).normalize().multiplyScalar(240);gal.position.copy(tmp);gal.lookAt(cam.position);gal.rotateX(G.tilt);G.roll+=dt*G.spinv;gal.rotateZ(G.roll);
+   gal.material.opacity=Math.min(1,p*7,(1-p)*7)*.95;if(p>=1){G=null;gal.visible=false;nextGal=clock+20+Math.random()*16}}
+  if(!S&&clock>nextShoot){const a=(Math.random()<.5?-1:1),dx=a*(.75+Math.random()*.25),dy=-.25-Math.random()*.45;
+   S={t:0,dur:.7+Math.random()*.5,x:(Math.random()-.5)*90,y:10+Math.random()*30,z:-150,dx,dy};shoot.visible=true}
+  if(S){S.t+=dt;const p=S.t/S.dur,hx=S.x+S.dx*p*70,hy=S.y+S.dy*p*70,tl=Math.min(1,p*3)*22,ps=shoot.geometry.attributes.position.array;
+   ps[0]=hx;ps[1]=hy;ps[2]=S.z;ps[3]=hx-S.dx*tl;ps[4]=hy-S.dy*tl;ps[5]=S.z;shoot.geometry.attributes.position.needsUpdate=true;shoot.material.opacity=Math.min(1,(1-p)*3);
+   if(p>=1){S=null;shoot.visible=false;nextShoot=clock+4+Math.random()*7}}
+ }
+ // HUD
+ const hy=String(Math.floor(a2y())),r2=Math.abs(yps)<.05?'×1':fmtRate(Math.abs(yps)*SECY),hr=r2+(warp>.15?(wdir>0?' ▸▸':' ◂◂'):''),cp=((a2y()-1900)/2).toFixed(2)+'%';
+ if(hy!==hyT)$('hy').textContent=hyT=hy;if(hr!==hrT)$('hr').textContent=hrT=hr;
+ if(cp!==curT){curT=cp;$('cursor').style.left=cp;const nowP=62.5,c=parseFloat(cp);$('trail').style.left=Math.min(c,nowP)+'%';$('trail').style.width=Math.abs(c-nowP)+'%'}
+ if(year<=Y1){$('year').textContent=Math.floor(year);$('anom').textContent='산업화 이전보다 '+fmt(temp(year))}
+ renderer.render(scene,cam);first=false;requestAnimationFrame(frame);
+}
+function a2y(){return Math.min(2100,Math.max(1900,active===explore?year:cur.year))}
+spin.rotation.set(20*D,-(118+90)*D,0);
+requestAnimationFrame(frame);
+if(location.hash==='#shorts')startShorts();
+</script>
+
+</body>
+</html>

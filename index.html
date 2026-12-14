@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 웹사이트 모음</title>
+<meta name="description" content="AI와 함께 만든 웹사이트 모음">
+<style>
+:root{--bg:#05070d;--fg:#e9eef8;--dim:#8b97ad;--line:#1f2840;--ac:#5fe3ff;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:960px;margin:0 auto;padding:64px 20px}
+h1{font-size:32px;margin:0 0 6px}p.sub{color:var(--dim);margin:0 0 36px}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+a{display:block;padding:20px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;height:100%;box-sizing:border-box}
+a:hover,a:focus-visible{border-color:var(--ac);outline:none}
+b{display:block;font-size:18px;margin-bottom:4px}span{color:var(--dim);font-size:14px}time{display:block;margin-top:12px;color:var(--ac);font-size:12px;font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main>
+<h1>AI 웹사이트 모음</h1>
+<p class="sub">하나씩 만들어 가는 웹사이트들</p>
+<ul id="list"></ul>
+</main>
+<script>
+fetch('sites.json').then(r=>r.json()).then(s=>{document.getElementById('list').innerHTML=s.slice().reverse().map(x=>`<li><a href="${x.slug}/"><b>${x.title}</b><span>${x.desc}</span><time>${x.date}</time></a></li>`).join('')});
+</script>
+</body>
+</html>
