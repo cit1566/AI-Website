@@ -23,7 +23,7 @@ b{display:block;font-size:18px;margin-bottom:4px}span{color:var(--dim);font-size
 <ul id="list"></ul>
 </main>
 <script>
-fetch('sites.json').then(r=>r.json()).then(s=>{document.getElementById('list').innerHTML=s.slice().reverse().map(x=>`<li><a href="${x.slug}/"><b>${x.title}</b><span>${x.desc}</span><time>${x.date}</time></a></li>`).join('')});
+fetch('sites.json').then(r=>r.json()).then(s=>{document.getElementById('list').innerHTML=s.slice().reverse().map(x=>`<li><a href="${x.url||x.slug+"/"}"><b>${x.title}</b><span>${x.desc}</span><time>${x.date}</time></a></li>`).join('')});
 </script>
 </body>
 </html>
