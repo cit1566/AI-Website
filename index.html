@@ -2,28 +2,119 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 웹사이트 모음</title>
-<meta name="description" content="AI와 함께 만든 웹사이트 모음">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI-Website</title>
+<meta name="description" content="AI와 하나씩 만들어 가는 웹사이트 모음. 새 사이트가 생기면 여기에 쌓입니다.">
+<meta property="og:title" content="AI-Website">
+<meta property="og:description" content="AI와 하나씩 만들어 가는 웹사이트 모음">
+<meta property="og:image" content="https://ai-website-warming-earth.vercel.app/warming-earth/cover.jpg">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#05070d;--fg:#e9eef8;--dim:#8b97ad;--line:#1f2840;--ac:#5fe3ff;color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
-main{max-width:960px;margin:0 auto;padding:64px 20px}
-h1{font-size:32px;margin:0 0 6px}p.sub{color:var(--dim);margin:0 0 36px}
-ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-a{display:block;padding:20px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;height:100%;box-sizing:border-box}
-a:hover,a:focus-visible{border-color:var(--ac);outline:none}
-b{display:block;font-size:18px;margin-bottom:4px}span{color:var(--dim);font-size:14px}time{display:block;margin-top:12px;color:var(--ac);font-size:12px;font-family:ui-monospace,monospace}
+/* layout: a running index of builds — big headline, latest build as a wide feature, then a numbered grid; numbers are build order */
+:root{--bg:#f3f4f6;--card:#ffffff;--fg:#0c0e13;--muted:#5d6372;--line:#dcdfe5;--ac:#2b4bff;--ac-ink:#ffffff;
+--disp:'Bricolage Grotesque','Noto Sans KR',system-ui,sans-serif;--kr:'Noto Sans KR',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0c10;--card:#13151b;--fg:#eceef3;--muted:#8b91a1;--line:#252832;--ac:#7d95ff;--ac-ink:#0b0c10;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.7 var(--kr);word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+a:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:6px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:calc(env(safe-area-inset-top,0px) + 22px) 0}
+.logo{font:800 18px/1 var(--disp);letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--ac);display:inline-block}
+.gh{font:500 13px var(--mono);color:var(--muted);text-decoration:none}
+.gh:hover{color:var(--fg)}
+.hero{padding-block:72px 56px}
+.eyebrow{font:500 12px var(--mono);color:var(--muted);letter-spacing:.14em;margin:0 0 20px;display:flex;gap:14px;flex-wrap:wrap}
+.eyebrow b{color:var(--ac);font-weight:500}
+h1{font:900 clamp(40px,7.4vw,96px)/1.08 var(--kr);letter-spacing:-.045em;margin:0;text-wrap:balance}
+h1 .en{font:800 1em/1 var(--disp);letter-spacing:-.04em}
+h1 .ac{color:var(--ac)}
+.lead{max-width:34em;color:var(--muted);font-size:17px;margin:24px 0 0}
+.sec{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--fg);padding-top:14px;margin-bottom:22px}
+.sec h2{font:700 15px var(--kr);margin:0}
+.sec span{font:400 12px var(--mono);color:var(--muted)}
+.feature{display:grid;grid-template-columns:1.55fr 1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;transition:border-color .25s,transform .25s}
+.feature:hover{border-color:var(--ac);transform:translateY(-2px)}
+.shot{position:relative;aspect-ratio:16/9;overflow:hidden;background:#05060a;min-width:0;max-width:100%}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.feature:hover .shot img,.card:hover .shot img{transform:scale(1.035)}
+.badge{position:absolute;left:14px;top:14px;font:500 11px var(--mono);letter-spacing:.08em;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:5px 10px;border-radius:99px}
+.body{padding:28px 30px;display:flex;flex-direction:column;min-width:0}
+.no{font:800 64px/.9 var(--disp);letter-spacing:-.05em;color:var(--line)}
+.feature .no{color:var(--ac);opacity:.9}
+.body h3{font:800 30px/1.25 var(--kr);letter-spacing:-.03em;margin:18px 0 10px}
+.body p{margin:0;color:var(--muted);font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px;padding:0;list-style:none}
+.tags li{font:500 12px var(--mono);border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--muted)}
+.meta{margin-top:auto;padding-top:26px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.meta time{font:400 12px var(--mono);color:var(--muted)}
+.open{font:700 14px var(--kr);background:var(--fg);color:var(--bg);border-radius:99px;padding:9px 18px;white-space:nowrap}
+.feature:hover .open{background:var(--ac);color:var(--ac-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:18px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;transition:border-color .25s}
+.card:hover{border-color:var(--ac)}
+.card .body{padding:20px 22px}
+.card .no{font-size:40px}
+.card h3{font-size:20px;margin:12px 0 6px}
+.next{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-height:220px;padding:26px;border:1.5px dashed var(--line);border-radius:16px;color:var(--muted)}
+.next .no{font-size:40px}
+.next b{color:var(--fg);font-size:17px}
+.next span{font-size:14px}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px;animation:p 1.8s ease-in-out infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.feature,.shot img{transition:none}}
+footer{margin-top:96px;border-top:1px solid var(--line);padding-block:28px calc(env(safe-area-inset-bottom,0px) + 36px);color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+@media (max-width:760px){
+ .hero{padding-block:48px 40px}
+ .feature{grid-template-columns:1fr}
+ .body{padding:22px}
+ .no{font-size:48px}
+ .body h3{font-size:24px;margin-top:12px}
+ .grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>AI 웹사이트 모음</h1>
-<p class="sub">하나씩 만들어 가는 웹사이트들</p>
-<ul id="list"></ul>
+<header><div class="wrap"><a class="logo" href="./"><i></i>AI-Website</a><a class="gh" href="https://github.com/cit1566/AI-Website">GitHub ↗</a></div></header>
+<main class="wrap">
+ <section class="hero">
+  <p class="eyebrow"><b id="count">01 SITE</b><span id="latest">LATEST 2026.12.14</span></p>
+  <h1>AI와 하나씩<br>만들어 가는 <span class="en ac">websites</span></h1>
+  <p class="lead">아이디어 하나를 웹사이트 하나로. 새로 만든 사이트는 이곳에 차곡차곡 쌓입니다.</p>
+ </section>
+ <section aria-labelledby="h-latest">
+  <div class="sec"><h2 id="h-latest">최신 작업</h2><span>LATEST BUILD</span></div>
+  <div id="feature"></div>
+ </section>
+ <section aria-labelledby="h-all" style="margin-top:72px">
+  <div class="sec"><h2 id="h-all">전체 목록</h2><span id="allcount">ALL BUILDS</span></div>
+  <div class="grid" id="grid"></div>
+ </section>
 </main>
+<footer><div class="wrap"><span>AI와 함께 만든 정적 웹사이트 모음</span><a href="https://github.com/cit1566/AI-Website">소스 코드 보기</a></div></footer>
 <script>
-fetch('sites.json').then(r=>r.json()).then(s=>{document.getElementById('list').innerHTML=s.slice().reverse().map(x=>`<li><a href="${x.url||x.slug+"/"}"><b>${x.title}</b><span>${x.desc}</span><time>${x.date}</time></a></li>`).join('')});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),dot=d=>d.replace(/-/g,'.');
+const href=x=>x.url||x.slug+'/';
+const tags=x=>(x.tags||[]).length?`<ul class="tags">${x.tags.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'';
+const shot=(x,n,badge)=>`<div class="shot">${x.cover?`<img src="${esc(x.cover)}" alt="${esc(x.title)} 화면" loading="lazy">`:''}${badge?`<span class="badge">NEW</span>`:''}</div>`;
+fetch('sites.json').then(r=>r.json()).then(list=>{
+ const s=list.map((x,i)=>({...x,n:i+1})).sort((a,b)=>b.n-a.n);
+ const L=s[0];
+ document.getElementById('count').textContent=`${pad(s.length)} SITE${s.length>1?'S':''}`;
+ document.getElementById('latest').textContent='LATEST '+dot(L.date);
+ document.getElementById('allcount').textContent=`${s.length} BUILD${s.length>1?'S':''}`;
+ document.getElementById('feature').innerHTML=`<a class="feature" href="${esc(href(L))}">${shot(L,L.n,true)}<div class="body"><div class="no">No.${pad(L.n)}</div><h3>${esc(L.title)}</h3><p>${esc(L.desc)}</p>${tags(L)}<div class="meta"><time datetime="${esc(L.date)}">${dot(L.date)}</time><span class="open">사이트 열기 →</span></div></div></a>`;
+ document.getElementById('grid').innerHTML=s.map(x=>`<a class="card" href="${esc(href(x))}">${shot(x,x.n)}<div class="body"><div class="no">No.${pad(x.n)}</div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p><div class="meta"><time datetime="${esc(x.date)}">${dot(x.date)}</time></div></div></a>`).join('')
+  +`<div class="next"><div class="no">No.${pad(s.length+1)}</div><b><span class="pulse"></span>다음 사이트를 만드는 중</b><span>완성되면 여기에 추가됩니다.</span></div>`;
+}).catch(()=>{document.getElementById('feature').textContent='목록을 불러오지 못했습니다. 새로고침해 주세요.'});
 </script>
 </body>
 </html>
