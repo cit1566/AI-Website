@@ -7,7 +7,7 @@ AI와 함께 만든 웹사이트를 사이트마다 폴더 하나씩 모아 두�
 Next.js 사이트는 `output: 'export'`와 `basePath: '/<폴더이름>'`로 정적 파일을 만든 뒤 그 결과물을 폴더에 넣습니다.
 
 ```
-ai-websites/
+AI-Website/
 ├─ index.html        모든 사이트 목록 (sites.json을 읽어 표시)
 ├─ sites.json        사이트 목록
 └─ warming-earth/    더워지는 지구
