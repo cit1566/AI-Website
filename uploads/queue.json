@@ -1,0 +1,13 @@
+{
+  "updated": "2026-12-20",
+  "how_to": "https://ai-website-warming-earth.vercel.app/uploads/MUSE.md",
+  "items": [
+    {
+      "slug": "warming-earth",
+      "title": "더워지는 지구",
+      "status": "ready",
+      "created": "2026-12-20",
+      "package": "https://ai-website-warming-earth.vercel.app/uploads/warming-earth/package.json"
+    }
+  ]
+}
