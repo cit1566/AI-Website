@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>빛의 속도 | 태양에서 출발하는 실시간 우주여행</title>
+<meta name="description" content="빛을 타고 태양에서 출발합니다. 지구까지 8분 19초, 당신은 얼마나 기다릴 수 있나요?">
+<meta property="og:title" content="빛의 속도">
+<meta property="og:description" content="빛은 생각보다 느립니다. 태양에서 출발하는 우주여행.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;600&family=IBM+Plex+Sans+KR:wght@300;400;500&display=swap">
+<style>
+:root{--bg:#020308;--fg:#f1ede4;--dim:#8d8a86;--line:rgba(241,237,228,.14);--gold:#cdb489;
+--serif:'Noto Serif KR','Nanum Myeongjo',serif;--num:'Cormorant Garamond','Noto Serif KR',Georgia,serif;--kr:'IBM Plex Sans KR',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:300 14px/1.7 var(--kr);word-break:keep-all;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;display:block}
+#veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.55)),linear-gradient(rgba(0,0,0,.55),transparent 22%,transparent 40%,rgba(0,0,0,.55) 56%,rgba(0,0,0,.9))}
+.hud{position:fixed;z-index:2;pointer-events:none}
+.label{font:400 11px var(--kr);letter-spacing:.42em;text-indent:.42em;color:var(--dim)}
+#top{top:calc(env(safe-area-inset-top,0px) + 26px);left:20px;right:20px;text-align:center}
+#clock{font:300 clamp(56px,15vw,104px)/1.1 var(--num);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.02em;margin-top:6px}
+#dist{font:400 13px var(--kr);letter-spacing:.08em;color:var(--gold)}
+#card{left:26px;right:26px;margin:auto;max-width:520px;text-align:center;bottom:calc(env(safe-area-inset-bottom,0px) + 276px);transition:opacity .7s,transform .7s;text-shadow:0 0 6px #000,0 1px 18px #000}
+#card.off{opacity:0;transform:translateY(12px)}
+#card h2{font:300 34px/1.4 var(--serif);letter-spacing:.12em;text-indent:.12em}
+#ct{display:block;font:400 17px var(--num);color:var(--gold);letter-spacing:.14em}
+#card p{color:#cfcac0;margin-top:10px;padding-top:12px;position:relative}
+#card p::before{content:"";position:absolute;top:0;left:50%;width:36px;margin-left:-18px;height:1px;background:var(--gold)}
+#bottom{left:14px;right:14px;margin:auto;max-width:760px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);pointer-events:auto}
+button{font:300 13px var(--kr);color:var(--fg);background:none;border:0;cursor:pointer;letter-spacing:.04em}
+button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.25;cursor:default}
+#rail{display:flex;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line)}
+#rail::-webkit-scrollbar{display:none}
+#rail button{flex:1 0 auto;padding:12px 9px 10px;color:var(--dim);white-space:nowrap;border-top:1px solid transparent;margin-top:-1px;font-size:12px}
+#rail button[aria-current=true]{color:var(--gold);border-top-color:var(--gold)}
+#ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+#ctl button{padding:8px 6px;white-space:nowrap}
+body:not(.go) #bottom{visibility:hidden}
+#speeds{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:6px;margin-top:2px}
+#speeds button{font:500 15px var(--kr);letter-spacing:0;color:var(--fg);background:rgba(12,14,22,.85);border:1px solid rgba(241,237,228,.32);border-radius:6px;padding:10px 2px;white-space:nowrap}
+#speeds button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#14100a}
+#ctl{border-top:0;padding-top:4px}
+#ctl button{font-size:14px;font-weight:400;padding:10px 8px}
+#loc{margin-bottom:10px}
+#ctl #pauseBtn{border:1px solid rgba(241,237,228,.32);border-radius:99px;padding:8px 20px}
+#ctl #pauseBtn.paused{background:var(--fg);color:#14100a;border-color:var(--fg)}
+#mini{position:fixed;z-index:2;right:10px;top:calc(env(safe-area-inset-top,0px) + 148px);width:108px;height:108px;padding:0;border:1px solid rgba(241,237,228,.2);border-radius:50%;background:rgba(5,7,14,.94);cursor:pointer;transition:width .3s,height .3s}
+#mini canvas{position:static;width:100%;height:100%;border-radius:50%}
+#mini.big{width:min(86vw,360px);height:min(86vw,360px);z-index:4}
+@media (min-width:800px){#mini{top:24px;right:24px;width:200px;height:200px}}
+body:not(.go) #mini{visibility:hidden}
+#locrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+#locrow em{display:block;font-style:normal;font-size:11px;letter-spacing:.2em;color:var(--gold)}
+#where{display:block;font:500 15px var(--kr)}
+#eta{flex:none}
+@media (max-height:700px){#card h2{font-size:26px}#ct{font-size:14px}#ends{display:none}#card{bottom:calc(env(safe-area-inset-bottom,0px) + 262px)}}
+#eta{font-size:12px;color:#bdb8ae;text-align:right;white-space:nowrap}
+#track{position:relative;height:18px;margin:6px 7px 0}
+#track::before,#fill{content:"";position:absolute;left:0;top:8px;height:2px}
+#track::before{right:0;background:rgba(241,237,228,.22)}
+#fill{background:var(--gold)}
+#track s{position:absolute;top:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#77736d}
+#track s.past{background:var(--gold)}
+#here{position:absolute;top:2px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;border:3px solid var(--gold);box-shadow:0 0 12px 3px rgba(205,180,137,.7)}
+#ends{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+.screen{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:24px 22px calc(env(safe-area-inset-bottom,0px) + 11vh);background:linear-gradient(transparent 30%,rgba(2,3,8,.93) 72%);transition:opacity .9s,visibility .9s}
+.screen.off{opacity:0;visibility:hidden}
+.screen h1,.screen h3{font:300 clamp(32px,9vw,58px)/1.45 var(--serif);letter-spacing:.04em}
+.screen p{color:#aaa59c;margin:16px 0 30px}
+.cta{border:1px solid var(--gold);color:var(--fg);padding:14px 38px;letter-spacing:.24em;text-indent:.24em;transition:background .3s,color .3s}
+.cta:hover{background:var(--gold);color:#14100a}
+.sub{margin-top:14px;color:var(--dim);text-decoration:underline;text-underline-offset:5px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="veil"></div>
+<div class="hud" id="top"><div class="label">태양을 떠난 지</div><div id="clock">00:00</div><div id="dist"></div></div>
+<button id="mini" aria-label="태양계 지도 크게 보기"><canvas id="mc" width="720" height="720"></canvas></button>
+<div class="hud off" id="card"><span id="ct"></span><h2 id="cn"></h2><p id="cd"></p></div>
+<nav class="hud" id="bottom" aria-label="여정 이동">
+ <div id="loc"><div id="locrow"><span><em>현재 위치</em><b id="where"></b></span><span id="eta"></span></div>
+  <div id="track" aria-hidden="true"><i id="fill"></i><u id="here"></u></div>
+  <div id="ends"><span>태양</span><span>프록시마</span></div></div>
+ <div id="rail"></div>
+ <div id="speeds" role="group" aria-label="이동 속도"><button data-s="1" aria-pressed="true">실제 속도</button><button data-s="60" aria-pressed="false">60배</button><button data-s="600" aria-pressed="false">600배</button><button data-s="6000" aria-pressed="false">6000배</button></div>
+ <div id="ctl"><button id="prev">← 이전</button><button id="pauseBtn">❚❚ 일시정지</button><button id="jump">다음 →</button></div>
+</nav>
+<div class="screen" id="intro"><div class="label">THE SPEED OF LIGHT</div><h1>빛은<br>생각보다 느립니다</h1><p>지금 태양을 떠나는 빛에 올라타 보세요.<br>지구까지 얼마나 걸릴까요?</p><button class="cta" id="go">출발하기</button></div>
+<div class="screen off" id="fin"><div class="label">END OF JOURNEY</div><h3>4년 3개월,<br>가장 가까운 별</h3><p>우리가 밤하늘에서 보는 별빛은<br>모두 과거에서 온 빛입니다.</p><button class="cta" id="home">지구로 돌아가기</button><button class="sub" id="again">처음부터 다시</button><button class="sub" id="stay">이 풍경 더 보기</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const AU=149597870.7, C=299792.458, LS=AU/C; // 1 AU를 빛이 가는 시간(초) ≈ 499.005
+// d: 태양에서의 평균 거리(AU)
+const S=[
+ {n:'태양',d:0,r:5,col:['#b8480c','#f08a1d','#ffc247','#fff0bd'],k:2,t:'출발점입니다. 여기서 나온 빛이 1초에 약 30만 km를 달립니다.'},
+ {n:'수성',d:.387,r:.9,col:['#4c4844','#857d73','#b5ada1'],k:0,t:'태양에 가장 가까운 행성입니다. 1년이 지구의 88일입니다.'},
+ {n:'금성',d:.723,r:1.5,col:['#a87838','#d9b46c','#f0dcae','#d2a55e'],k:1,atm:'#f0d29a',t:'두꺼운 구름에 덮여 표면 온도가 약 460°C입니다.'},
+ {n:'지구',d:1,r:1.6,tex:'../warming-earth/tex/day.jpg',col:['#0b2a5c','#1d5796','#3f7a52'],k:0,atm:'#5aa6ff',t:'지금 당신이 보는 햇빛은 8분 19초 전에 태양을 떠난 빛입니다.'},
+ {n:'화성',d:1.524,r:1.1,col:['#5e2415','#a8492a','#d08055','#dca077'],k:0,atm:'#e58a62',t:'지구와의 거리에 따라 신호가 편도 약 3분에서 22분 걸립니다.'},
+ {n:'목성',d:5.203,r:4,col:['#8a5f41','#c89d74','#eee0c4','#a97a55','#e6cda4'],k:1,atm:'#d9bd96',t:'지구 지름의 약 11배입니다. 지구에서 화성까지보다 훨씬 긴 빈 공간을 건너왔습니다.'},
+ {n:'토성',d:9.537,r:3.4,ring:1,col:['#a88c5c','#d8c08c','#efe2bd','#bfa272'],k:1,atm:'#e8d5a6',t:'고리는 얼음과 암석 조각입니다. 빛으로도 1시간이 넘게 걸렸습니다.'},
+ {n:'천왕성',d:19.19,r:2.4,col:['#8cc9cf','#a6dde0','#b9e8e8'],k:1,atm:'#a9eef2',t:'자전축이 거의 누운 채로 태양을 돕니다.'},
+ {n:'해왕성',d:30.07,r:2.4,col:['#1d3fa0','#3566d6','#5d8cf0','#2a52bc'],k:1,atm:'#5f8fff',t:'태양계의 마지막 행성입니다. 햇빛이 여기까지 오는 데 4시간이 넘습니다.'},
+ {n:'보이저 1호',d:172.7,r:1,probe:1,col:[],t:'1977년에 출발한 탐사선입니다. 2026년 11월 18일 지구에서 1광일 거리를 넘었습니다. 빛은 하루, 보이저는 49년이 걸렸습니다.'},
+ {n:'프록시마 센타우리',d:4.2465*63241.077,r:4,col:['#6e160a','#c23b18','#f0743a','#ffb27a'],k:2,t:'태양에서 가장 가까운 다른 별입니다. 빛의 속도로도 약 4년 3개월이 걸립니다.'}];
+const T=S.map(s=>s.d*LS), END=T[T.length-1];
+const fmt=s=>{s=Math.floor(s);const y=Math.floor(s/31557600);s-=y*31557600;const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=v=>String(v).padStart(2,'0');
+ return y?`${y}년 ${d}일`:d?`${d}일 ${p(h)}:${p(m)}`:h?`${h}:${p(m)}:${p(x)}`:`${p(m)}:${p(x)}`};
+const kfmt=k=>k<1e8?Math.round(k).toLocaleString('ko-KR')+' km':k<1e12?(k/1e8).toFixed(k<1e10?2:0).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'억 km':(k/1e12).toFixed(2)+'조 km';
+
+const R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});
+const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(58,1,.1,2000), GAP=90;
+function resize(){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight,false);c.style.width='100%';c.style.height='100%';cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function canvasTex(w,h,draw){const k=document.createElement('canvas');k.width=w;k.height=h;draw(k.getContext('2d'),w,h);return new THREE.CanvasTexture(k)}
+const hash=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)};
+// ── 행성 셰이더: 픽셀마다 계산해 확대해도 선명하다
+const SUN=new THREE.Vector3(-1,.42,.55).normalize();
+const VS=`varying vec3 vO,vN,vW,vV;varying vec2 vUv;void main(){vUv=uv;vO=normalize(position);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vV=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const NOISE=`precision highp float;
+float h3(vec3 p){p=fract(p*.3183099+vec3(.11,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+// 크레이터 높이: 움푹한 바닥과 솟은 테두리
+float crater(vec3 p){vec3 i=floor(p),f=fract(p);float h=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(x,y,z),c=i+g;
+ vec3 o=vec3(h3(c),h3(c+7.1),h3(c+13.7));float r=.18+.42*h3(c+3.3);float d=length(g+o-f)/r;if(d<1.5)h+=(smoothstep(.0,.95,d)-1.)*step(d,1.)*.7+exp(-30.*(d-1.)*(d-1.))*.45;}return h;}
+vec3 ramp(float t,vec3 a,vec3 b,vec3 c,vec3 d){t=clamp(t,0.,1.)*3.;return t<1.?mix(a,b,t):t<2.?mix(b,c,t-1.):mix(c,d,t-2.);}
+`;
+const FS=NOISE+`uniform int kind;uniform float time,R;uniform vec3 sun,ringN,center;varying vec3 vO,vN,vW,vV;
+float ringA(float x){ // x = 반지름 / 행성 반지름
+ if(x<1.24||x>2.27)return 0.;float a=x<1.53?.22:x<1.95?.92:x<2.03?.07:.72;if(x>2.205&&x<2.225)a=.05;
+ return a*(.68+.32*n3(vec3(x*55.,0,0)))*(.85+.3*n3(vec3(x*210.,3,0)));}
+float height(vec3 p){
+ if(kind==1)return crater(p*4.)*.55+crater(p*11.)*.3+fbm(p*9.)*.25;
+ return fbm(p*3.5)*.5+crater(p*5.)*.16+fbm(p*18.)*.08;}
+void main(){vec3 p=vO,N=normalize(vN),V=normalize(vV),col;float lat=p.y,gas=0.;
+ if(kind==1){float m=fbm(p*2.4),d=fbm(p*14.);col=mix(vec3(.26,.245,.23),vec3(.62,.58,.53),smoothstep(.3,.72,m))*(.78+.45*d);
+  col+=vec3(.22)*smoothstep(.62,.8,n3(p*9.+fbm(p*20.)*3.))*smoothstep(.5,.75,m);}
+ else if(kind==2){gas=1.;vec3 q=p*vec3(2.,4.5,2.)+vec3(time*.01,0,0);float w=fbm(q+fbm(q*1.3)*2.2);
+  col=ramp(w*1.7-.3+.12*sin(lat*9.+w*5.),vec3(.55,.36,.17),vec3(.78,.58,.3),vec3(.93,.79,.52),vec3(.99,.93,.75));}
+ else if(kind==4){float m=fbm(p*1.9+fbm(p*4.)*.7),d=fbm(p*16.);col=mix(vec3(.72,.34,.16),vec3(.86,.55,.32),smoothstep(.35,.65,fbm(p*5.)));
+  col=mix(col,vec3(.29,.15,.11),smoothstep(.5,.62,m)*.85);col*=.82+.36*d;
+  float canyon=exp(-pow((lat+.08+.09*(fbm(p*5.)-.5))*38.,2.))*smoothstep(.1,.6,p.x);col*=1.-.45*canyon;
+  col=mix(col,vec3(.95,.93,.9),smoothstep(.86,.9,abs(lat)+.09*(fbm(p*11.)-.5)));}
+ else{gas=1.;vec3 q=p*vec3(2.6,9.,2.6);float warp=fbm(q+vec3(0,time*.006,0));float turb=fbm(p*vec3(7.,16.,7.)+warp*3.);
+  if(kind==5){float y=lat+(warp-.5)*.11+(turb-.5)*.05;
+   float b=.5+.27*sin(y*21.)+.2*sin(y*9.+1.3)+.14*sin(y*44.+2.);col=ramp(b,vec3(.42,.25,.16),vec3(.72,.49,.33),vec3(.86,.75,.6),vec3(.97,.93,.84));
+   col*=.86+.3*turb;col=mix(col,vec3(.45,.4,.38),smoothstep(.62,.95,abs(lat)));
+   // 대적점
+   vec3 sc=normalize(vec3(.35,-.36,.87));vec3 e=p-sc;float r=length(vec3(e.x*.62,e.y*1.25,e.z*.62));float sw=fbm(vec3(e.x*14.,e.y*22.,e.z*14.)+vec3(sin(r*60.),cos(r*60.),0));
+   col=mix(col,vec3(.93,.84,.72),smoothstep(.2,.15,r)*.8);col=mix(col,mix(vec3(.68,.27,.14),vec3(.86,.5,.3),sw),smoothstep(.15,.1,r));}
+  else if(kind==6){float y=lat+(warp-.5)*.045;float b=.52+.22*sin(y*17.)+.13*sin(y*41.+1.)+.07*sin(y*83.);
+   col=ramp(b,vec3(.6,.47,.29),vec3(.79,.65,.42),vec3(.9,.8,.58),vec3(.96,.9,.73))*(.94+.12*turb);col=mix(col,vec3(.5,.52,.5),smoothstep(.72,.97,abs(lat)));}
+  else if(kind==7){float y=lat+(warp-.5)*.03;col=mix(vec3(.55,.8,.84),vec3(.72,.9,.92),.5+.3*sin(y*12.)+.15*sin(y*31.));col=mix(col,vec3(.82,.94,.95),smoothstep(.55,.95,lat));}
+  else{float y=lat+(warp-.5)*.09;col=mix(vec3(.11,.24,.66),vec3(.28,.49,.91),.5+.3*sin(y*10.)+.18*sin(y*23.+turb*3.));
+   col=mix(col,vec3(.93,.96,1.),smoothstep(.62,.82,fbm(p*vec3(3.,19.,3.)+warp*2.))*.7);vec3 e=p-normalize(vec3(-.2,-.3,.9));col*=1.-.5*smoothstep(.2,.08,length(e*vec3(.7,1.4,.7)));}}
+ if(kind==1||kind==4){ // 지형의 굴곡을 빛에 반영
+  vec3 t=normalize(cross(p,vec3(.0,1.,.03))),bt=cross(p,t);float e=.004,h0=height(p);
+  float dx=(height(normalize(p+t*e))-h0)/e,dy=(height(normalize(p+bt*e))-h0)/e;float k=kind==1?.075:.05;
+  vec3 no=normalize(p-(t*dx+bt*dy)*k);vec3 wt=normalize(cross(N,vec3(.0,1.,.03))),wb=cross(N,wt);N=normalize(N*dot(no,p)+wt*dot(no,t)+wb*dot(no,bt));}
+ float d=dot(N,sun),base=dot(normalize(vN),sun);
+ float lit=gas>.5?smoothstep(-.3,.8,d):max(d,0.)*smoothstep(-.08,.18,base)*1.12;
+ float mu=max(dot(normalize(vN),V),0.);if(gas>.5)lit*=.55+.45*pow(mu,.45);
+ if(kind==6){ // 고리 그림자
+  vec3 P=vW-center;float dn=dot(sun,ringN);if(abs(dn)>.001){float s=-dot(P,ringN)/dn;if(s>0.)lit*=1.-.55*ringA(length(P+sun*s)/R);}}
+ gl_FragColor=vec4(col*(lit*vec3(1.12,1.07,.98)+.028),1.);}`;
+// 태양과 프록시마: 쌀알무늬, 흑점, 가장자리 어두워짐
+const STAR=NOISE+`uniform float time;uniform vec3 c0,c1,c2;varying vec3 vO,vN,vV;
+void main(){vec3 p=vO;float big=fbm(p*3.+vec3(0,time*.03,0));float g=fbm(p*22.+big*3.+vec3(time*.12));float f=fbm(p*8.+g*2.-vec3(time*.07));
+ float v=g*.75+f*.65+big*.5-.45;vec3 col=v<.5?mix(c0,c1,clamp(v*2.,0.,1.)):mix(c1,c2,clamp(v*2.-1.,0.,1.));
+ float spot=smoothstep(.69,.78,fbm(p*4.5+7.));col=mix(col,c0*.35,spot);
+ float mu=max(dot(normalize(vN),normalize(vV)),0.);col*=.42+.68*pow(mu,.55);col+=c1*pow(1.-mu,3.)*.7;gl_FragColor=vec4(col,1.);}`;
+// 지구: 위성 영상 + 구름 + 밤의 불빛 + 바다 반사
+const EARTH=NOISE+`uniform sampler2D day,night,clouds,water;uniform float time;uniform vec3 sun;varying vec3 vO,vN,vW,vV;varying vec2 vUv;
+void main(){vec3 N=normalize(vN),V=normalize(vV);float d=dot(N,sun),w=texture2D(water,vUv).r;
+ vec3 g=texture2D(day,vUv).rgb;g=pow(g,vec3(.92))*1.12;vec2 cu=vUv+vec2(time*.0015,0);float cl=texture2D(clouds,cu).r;
+ float sh=texture2D(clouds,cu+vec2(-.004,.0025)).r;g*=1.-.35*sh;float lit=smoothstep(-.1,.75,d);
+ vec3 col=g*(lit*1.15+.02)+vec3(1.,.86,.62)*pow(max(dot(reflect(-sun,N),V),0.),38.)*w*.7*step(0.,d);
+ col=mix(col,vec3(1.,.99,.97)*(lit*1.1+.025),smoothstep(.08,.85,cl));
+ col+=pow(texture2D(night,vUv).rgb,vec3(1.3))*vec3(1.35,1.1,.75)*smoothstep(.12,-.18,d)*(1.-cl*.7);
+ col+=vec3(.25,.55,1.)*pow(1.-max(dot(N,V),0.),2.6)*smoothstep(-.25,.5,d)*.85;gl_FragColor=vec4(col,1.);}`;
+const RING=NOISE+`uniform float R;uniform vec3 sun,center;varying vec3 vW,vV;
+float ringA(float x){if(x<1.24||x>2.27)return 0.;float a=x<1.53?.22:x<1.95?.92:x<2.03?.07:.72;if(x>2.205&&x<2.225)a=.05;
+ return a*(.68+.32*n3(vec3(x*55.,0,0)))*(.85+.3*n3(vec3(x*210.,3,0)));}
+void main(){vec3 P=vW-center;float x=length(P)/R,a=ringA(x);if(a<.01)discard;
+ vec3 col=mix(vec3(.5,.42,.33),vec3(.93,.84,.66),smoothstep(1.4,1.75,x))*(x>2.03?.88:1.)*(.8+.4*n3(vec3(x*33.,5,0)));
+ float b=dot(P,sun);if(b<0.&&dot(P,P)-b*b<R*R)col*=.12;gl_FragColor=vec4(col,a);}`;
+const texL=new THREE.TextureLoader(),tx=f=>{const t=texL.load('../warming-earth/tex/'+f+'.jpg');t.anisotropy=8;return t};
+const animated=[];
+function body(s,i){const U={time:{value:0},R:{value:s.r},sun:{value:SUN},ringN:{value:new THREE.Vector3(0,1,0)},center:{value:new THREE.Vector3()},kind:{value:s.k}};
+ let fs=FS;
+ if(s.k===0){fs=STAR;const c=i?['#4a0d05','#c4401a','#ffa05c']:['#a83c06','#f8941e','#fff0b8'];c.forEach((v,j)=>U['c'+j]={value:new THREE.Color(v)})}
+ if(s.k===3){fs=EARTH;Object.assign(U,{day:{value:tx('day')},night:{value:tx('night')},clouds:{value:tx('clouds')},water:{value:tx('water')}})}
+ animated.push(U);return new THREE.Mesh(new THREE.SphereGeometry(s.r,128,96),new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:fs}))}
+// 셰이더 종류와 화면 크기
+const KIND=[0,1,2,3,4,5,6,7,8,null,0], SCALE=[1,1.5,1.35,1.3,1.4,1.05,.82,1.25,1.25,1,1];
+S.forEach((s,i)=>{s.k=KIND[i];s.r*=SCALE[i]});
+// 가장자리에만 빛나는 대기
+const halo=(r,color,power)=>new THREE.Mesh(new THREE.SphereGeometry(r*1.07,64,32),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,
+ uniforms:{c:{value:new THREE.Color(color)},p:{value:power}},
+ vertexShader:'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=-m.xyz;gl_Position=projectionMatrix*m;}',
+ fragmentShader:'uniform vec3 c;uniform float p;varying vec3 n,v;void main(){float d=max(0.,dot(-normalize(n),normalize(v)));gl_FragColor=vec4(c,pow(min(1.,d*2.8),2.)*p);}'}));
+const glow=(rgb)=>canvasTex(256,256,g=>{const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,`rgba(${rgb},1)`);r.addColorStop(.3,`rgba(${rgb},.45)`);r.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=r;g.fillRect(0,0,256,256)});
+const sprite=(map,s)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.scale.set(s,s,1);return m};
+sc.add(new THREE.AmbientLight(0x2b3348));const sl=new THREE.DirectionalLight(0xfff0d8,1.35);sl.position.set(-1,.45,.55);sc.add(sl);
+const O=S.map((s,i)=>{const o=new THREE.Group();
+ if(s.probe){const w=new THREE.MeshLambertMaterial({color:0xd8dee8});
+  const dish=new THREE.Mesh(new THREE.ConeGeometry(1.5,.55,32,1,true),w);w.side=THREE.DoubleSide;dish.rotation.x=-Math.PI/2;
+  const box=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.5),new THREE.MeshLambertMaterial({color:0xb98a3c}));box.position.z=-.55;
+  const boom=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,5.5),w);boom.rotation.z=1.2;boom.position.z=-.55;o.add(dish,box,boom)}
+ else{const star=i==0||i==10;
+  const m=body(s,i);o.add(m);o.userData.body=m;if(s.atm&&i!==3)o.add(halo(s.r,s.atm,i<2||i==4?.28:.4));if(i===3)o.add(halo(s.r,s.atm,.6));
+  if(star)o.add(sprite(glow(i?'255,110,70':'255,180,70'),s.r*3.6));
+  if(s.ring){const g=new THREE.Group();g.rotation.x=Math.PI/2-.36;g.rotation.y=.14;
+   const U=m.material.uniforms;U.ringN.value.set(0,0,1).applyQuaternion(g.quaternion);
+   g.add(new THREE.Mesh(new THREE.RingGeometry(s.r*1.24,s.r*2.27,256,1),new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:VS,fragmentShader:RING})));
+   o.add(g)}}
+ sc.add(o);return o});
+const dot=glow('255,255,255'), photon=sprite(dot,1.1);sc.add(photon);
+const field=(n,size,op)=>{const p=[],col=[],k=new THREE.Color();for(let i=0;i<n;i++){const x=(rnd()-.5)*1100,y=(rnd()-.5)*900;p.push(x,y,-500-rnd()*200);k.setHSL(rnd()<.5?.6:.09,.5,.6+rnd()*.35);col.push(k.r,k.g,k.b)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ sc.add(new THREE.Points(g,new THREE.PointsMaterial({size,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:op,depthWrite:false})))};
+field(2600,1.2,.6);field(220,2.4,.9);
+const N=420,base=[],pos=new Float32Array(N*6);
+for(let i=0;i<N;i++){const a=rnd()*6.283,r=6+rnd()*130;base.push([Math.cos(a)*r,Math.sin(a)*r,rnd()*600])}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const stars=new THREE.LineSegments(sg,new THREE.LineBasicMaterial({color:0xd9d3c6,transparent:true,opacity:.34}));stars.frustumCulled=false;sc.add(stars);
+
+let t=0,speed=1,run=false,drift=0,scroll=0,last,shown=-1,tw=null,started=false,stayed=false,active=-1;
+S.forEach((s,i)=>{const x=document.createElement('button');x.textContent=s.n;x.onclick=()=>travel(i);rail.appendChild(x);const m=document.createElement('s');m.style.left=i/(S.length-1)*100+'%';track.insertBefore(m,here)});
+// 화면상의 위치 u: 도착지 사이 간격을 같은 길이로 압축
+function uOf(t){let i=0;while(i<T.length-2&&t>T[i+1])i++;return i+Math.min(1,(t-T[i])/(T[i+1]-T[i]))}
+const tOf=u=>{const i=Math.min(T.length-2,Math.floor(u));return T[i]+(T[i+1]-T[i])*(u-i)};
+const at=()=>{let k=0;while(k<T.length-1&&t>=T[k+1]-.5)k++;return k};
+function setRun(v){run=v;pauseBtn.textContent=v?'❚❚ 일시정지':'▶ 계속';pauseBtn.classList.toggle('paused',!v)}
+// 어느 도착지로든 부드럽게 날아간다(앞으로도 뒤로도)
+function travel(i){i=Math.max(0,Math.min(T.length-1,i));if(!started)return;setRun(true);const a=uOf(t);stayed=false;fin.classList.add('off');
+ tw={a,b:i,i,p:0,dur:Math.min(3.6,1.1+Math.abs(i-a)*.3)}}
+const mg=mc.getContext('2d');
+function miniMap(u){const g=mg,c=360,R=i=>i<=8?i*33:i<=9?264+(i-8)*52:316, big=mini.classList.contains('big');
+ g.clearRect(0,0,720,720);
+ for(let i=1;i<=9;i++){g.beginPath();g.arc(c,c,R(i),0,7);g.setLineDash(i==9?[6,10]:[]);g.strokeStyle=i<=u?'rgba(205,180,137,.6)':'rgba(241,237,228,.22)';g.lineWidth=big?2:3;g.stroke()}
+ g.setLineDash([]);
+ const at=(i)=>{const a=i==0?0:i==9?-.62:i*2.4+.5;return [c+Math.cos(a)*R(i),c+Math.sin(a)*R(i)]};
+ const dotAt=(x,y,r,col)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=col;g.fill()};
+ // 빛이 지나온 길: 태양에서 현재 위치까지
+ const v=Math.min(u,10), a=-.62, rr=R(Math.min(v,10)), x=c+Math.cos(a)*rr, y=c+Math.sin(a)*rr;
+ g.beginPath();g.moveTo(c,c);g.lineTo(x,y);g.strokeStyle='#cdb489';g.lineWidth=5;g.stroke();
+ dotAt(c,c,big?13:17,'#ffbd4a');
+ for(let i=1;i<=9;i++){const [px,py]=at(i);dotAt(px,py,big?8:10,S[i].col[1]||'#d8dee8');
+  if(big){g.fillStyle='#e9e4da';g.font='22px sans-serif';g.textAlign=px>c?'right':'left';g.fillText(S[i].n,px+(px>c?-13:13),py+7)}}
+ dotAt(x,y,27,'rgba(205,180,137,.35)');dotAt(x,y,14,'#fff');
+ if(!big)return;g.textAlign="center";g.fillStyle="#e9e4da";g.font="24px sans-serif";
+ g.fillText(u>9.02?"태양계 밖 ↗":"흰 점이 내 위치",c,696)}
+mini.onclick=()=>mini.classList.toggle('big');
+function frame(dt){
+ let flying=0;
+ if(tw){if(run)tw.p=Math.min(1,tw.p+dt/tw.dur);const e=tw.p<.5?4*tw.p**3:1-(2-2*tw.p)**3/2;t=tOf(tw.a+(tw.b-tw.a)*e);flying=Math.sign(tw.b-tw.a)*Math.sin(tw.p*Math.PI);if(run)drift+=dt;if(tw.p===1){t=T[tw.i];tw=null}}
+ else if(run){t=Math.min(END,t+dt*speed);drift+=dt}
+ const u=uOf(t), moving=run&&t<END;
+ scroll+=!run?0:flying?dt*flying*320:moving?dt*(5+Math.log10(speed)*22):dt*1.5;
+ const tall=cam.aspect<1;cam.position.set(0,tall?3.2:2.6,tall?17:13);cam.lookAt(0,tall?.4:0,-14);
+ O.forEach((o,i)=>{const z=(u-i)*GAP, side=i==0?0:(i%2?1:-1);
+  o.position.set(side*(tall?(i==6?1.1:2.3):8), i==0?0:tall?2.7:1.4, z);o.visible=z<22&&z>-GAP*2.2;
+  if(o.userData.body){const m=o.userData.body,U=m.material.uniforms;m.rotation.y=drift*.07+(i==3?-2.6:i==5?-.55:i);if(i==4)m.rotation.y=drift*.07-1.2;U.time.value=drift;U.center.value.copy(o.position)}
+  if(S[i].probe)o.rotation.set(.3,drift*.2+.6,0)});
+ O[0].position.x=u*-9;
+ photon.position.set(0,-.6,2);photon.scale.setScalar(1.1+Math.sin(drift*9)*.08);photon.visible=t>0;
+ const len=flying?.2+Math.abs(flying)*22:moving?.12+Math.log10(speed)*3:.1;
+ base.forEach((b,i)=>{const z=((b[2]+scroll)%600)-580;pos.set([b[0],b[1],z,b[0],b[1],z-len],i*6)});sg.attributes.position.needsUpdate=true;
+ R.render(sc,cam);miniMap(u);
+ clock.textContent=fmt(t);dist.textContent=kfmt(t*C);
+ const k=at(), n=k+1<T.length?k+1:-1;
+ eta.textContent=!run&&started?'일시정지됨':tw?'이동 중':n<0?'여정의 끝':`${S[n].n}까지 ${fmt((T[n]-t)/speed)}`;
+ const f=u/(T.length-1)*100;here.style.left=fill.style.width=f+'%';
+ [...track.querySelectorAll('s')].forEach((m,i)=>m.classList.toggle('past',i<=k));
+ where.textContent=n<0||t-T[k]<Math.max(3,speed*3,(T[n]-T[k])*.01)?(k?`${S[k].n} 부근`:'태양 출발점'):`${S[k].n} → ${S[n].n} 사이 ${Math.floor((t-T[k])/(T[n]-T[k])*100)}%`;
+ if(k!==shown){shown=k;cn.textContent=S[k].n;ct.textContent=k?fmt(T[k]):'00:00';cd.textContent=S[k].t}
+ if(k!==active){active=k;[...rail.children].forEach((x,i)=>x.setAttribute('aria-current',i===k));const x=rail.children[k];rail.scrollTo({left:x.offsetLeft-rail.offsetLeft-rail.clientWidth/2+x.clientWidth/2,behavior:'smooth'})}
+ const show=started&&!tw&&u-k<.45&&fin.classList.contains('off');card.classList.toggle('off',!show);photon.material.opacity=show?.18:1;
+ prev.disabled=t<1;jump.disabled=t>=END-.5;
+ if(started&&!tw&&t>=END-.5&&!stayed)fin.classList.remove('off');
+}
+function loop(now){frame(Math.min(.1,(now-(last??now))/1000));last=now;requestAnimationFrame(loop)}
+// 탭을 벗어나도 실제 시간만큼 빛이 이동하도록 보정
+let hid;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(run&&hid){t=Math.min(END,t+(Date.now()-hid)/1000*speed);last=undefined}});
+go.onclick=()=>{intro.classList.add('off');intro.inert=true;started=run=true;document.body.classList.add('go')};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+jump.onclick=()=>travel((tw?tw.i:at())+1);
+// 구간 중간이면 방금 지난 곳으로, 막 도착한 상태면 그 앞으로
+prev.onclick=()=>{const k=tw?tw.i:at();travel(!tw&&t-T[k]>Math.max(3,speed*3)?k:k-1)};
+pauseBtn.onclick=()=>setRun(!run);
+// 마지막 화면에서 돌아갈 때는 실제 속도로 되돌린다(빠른 속도가 남으면 금세 다시 지나가 버린다)
+const realSpeed=()=>document.querySelector('[data-s="1"]').click();
+home.onclick=()=>{realSpeed();travel(3)};
+again.onclick=()=>{realSpeed();travel(0)};
+stay.onclick=()=>{stayed=true;fin.classList.add('off')};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')jump.click();if(e.key==='ArrowLeft')prev.click()});
+window.__set=(sec,sp,on=true)=>{t=Math.min(END,sec);speed=sp;run=on;started=true;tw=null;intro.classList.add('off');intro.inert=true;document.body.classList.add('go');frame(.016)};window.__state=()=>({t,k:at(),tw:!!tw});
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
