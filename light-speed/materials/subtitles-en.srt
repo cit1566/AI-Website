@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:04,000
+Right now, light is leaving the Sun.
+
+2
+00:00:04,000 --> 00:00:09,000
+300,000 km every second. Nothing in the universe is faster.
+
+3
+00:00:09,000 --> 00:00:14,000
+Yet it takes 8 minutes 19 seconds to reach Earth.
+
+4
+00:00:14,000 --> 00:00:20,000
+Jupiter: 43 minutes.
+
+5
+00:00:20,000 --> 00:00:26,000
+Neptune, the last planet: more than 4 hours.
+
+6
+00:00:26,000 --> 00:00:32,000
+Voyager 1 took 49 years to get one light-day away. Light needs one day.
+
+7
+00:00:32,000 --> 00:00:38,000
+The nearest other star: 4 years and 3 months.
+
+8
+00:00:38,000 --> 00:00:42,000
+Light is slower than you think.
+
+9
+00:00:42,000 --> 00:00:48,000
+This is actually a website I built. Come ride the light yourself.

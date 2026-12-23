@@ -1,0 +1,15 @@
+[제목]
+빛의 속도는 생각보다 느립니다 #Shorts
+
+[설명]
+태양을 떠난 빛에 올라타 프록시마 센타우리까지 가는 웹사이트를 만들었어요.
+Ride a beam of light from the Sun to the nearest star.
+
+직접 타보기: https://ai-website-warming-earth.vercel.app/light-speed/
+
+거리는 태양에서의 평균 거리 기준이며, 행성의 크기와 배치는 실제 비율이 아닙니다.
+
+#빛의속도 #우주 #Shorts
+
+[태그]
+빛의 속도, 우주, 천문학, 태양계, 보이저1호, 웹개발, Three.js, Shorts
