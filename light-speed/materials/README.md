@@ -26,4 +26,5 @@
 
 ## 상태
 
-영상은 아직 만들지 않았습니다. 완성하면 `uploads/light-speed/`에 넣고 `uploads/queue.json`에 `ready`로 등록합니다.
+영상(28.8초)은 `uploads/light-speed/`에 있고 `uploads/queue.json`에 `ready`로 등록했습니다.
+자막(subtitles-ko.srt, subtitles-en.srt)은 완성본 기준입니다. shorts-script.md는 영상 제작 전의 초안입니다.

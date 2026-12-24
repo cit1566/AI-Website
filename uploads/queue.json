@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-24",
   "how_to": "https://ai-website-warming-earth.vercel.app/uploads/MUSE.md",
   "items": [
     {
@@ -8,6 +8,13 @@
       "status": "ready",
       "created": "2026-12-20",
       "package": "https://ai-website-warming-earth.vercel.app/uploads/warming-earth/package.json"
+    },
+    {
+      "slug": "light-speed",
+      "title": "빛의 속도",
+      "status": "ready",
+      "created": "2026-12-24",
+      "package": "https://ai-website-warming-earth.vercel.app/uploads/light-speed/package.json"
     }
   ]
 }

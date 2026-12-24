@@ -1,9 +1,9 @@
-태양에서 출발한 빛은 지구까지 8분 19초가 걸립니다.
-해왕성까지는 4시간 넘게, 가장 가까운 다른 별까지는 약 4년 3개월.
+태양이 방금 사라진다면, 당신은 8분 19초 동안 모릅니다.
+빛은 생각보다 느리거든요.
+
+What if the Sun just vanished? You wouldn't know for 8 minutes 19 seconds.
 
 사실 이 영상 속 우주는 제가 만든 웹사이트예요.
 프로필 링크에서 직접 빛에 올라타 보세요.
 
-The speed of light is slower than you think.
-
-#빛의속도 #우주 #천문학 #웹개발 #개발자 #프론트엔드 #threejs #webdev #space #coding
+#빛의속도 #우주 #천문학 #태양계 #웹개발 #개발자 #threejs #webdev #space #coding

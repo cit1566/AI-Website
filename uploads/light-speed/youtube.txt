@@ -1,0 +1,16 @@
+[제목]
+태양이 방금 사라졌다면? #Shorts
+
+[설명]
+태양이 방금 사라져도 지구에서는 8분 19초 동안 알 수 없습니다.
+태양을 떠난 빛에 올라타 가장 가까운 별까지 가는 웹사이트를 만들었어요.
+Ride a beam of light from the Sun to the nearest star.
+
+직접 타보기: https://ai-website-warming-earth.vercel.app/light-speed/
+
+거리는 태양에서의 평균 거리 기준이며(보이저 1호는 지구 기준), 행성의 크기와 배치는 실제 비율이 아닙니다.
+
+#빛의속도 #우주 #Shorts
+
+[태그]
+빛의 속도, 우주, 천문학, 태양계, 보이저1호, 웹개발, Three.js, Shorts

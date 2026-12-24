@@ -1,0 +1,36 @@
+{
+  "slug": "light-speed",
+  "title": "빛의 속도",
+  "status": "ready",
+  "created": "2026-12-24",
+  "site": "https://ai-website-warming-earth.vercel.app/light-speed/",
+  "video": "https://ai-website-warming-earth.vercel.app/uploads/light-speed/video.mp4",
+  "cover": "https://ai-website-warming-earth.vercel.app/uploads/light-speed/cover.jpg",
+  "video_spec": {
+    "width": 1080,
+    "height": 1920,
+    "duration_sec": 28.8,
+    "format": "mp4 h264 aac"
+  },
+  "instagram": {
+    "type": "reel",
+    "caption": "태양이 방금 사라진다면, 당신은 8분 19초 동안 모릅니다.\n빛은 생각보다 느리거든요.\n\nWhat if the Sun just vanished? You wouldn't know for 8 minutes 19 seconds.\n\n사실 이 영상 속 우주는 제가 만든 웹사이트예요.\n프로필 링크에서 직접 빛에 올라타 보세요.\n\n#빛의속도 #우주 #천문학 #태양계 #웹개발 #개발자 #threejs #webdev #space #coding",
+    "share_to_feed": true
+  },
+  "youtube": {
+    "title": "태양이 방금 사라졌다면? #Shorts",
+    "description": "태양이 방금 사라져도 지구에서는 8분 19초 동안 알 수 없습니다.\n태양을 떠난 빛에 올라타 가장 가까운 별까지 가는 웹사이트를 만들었어요.\nRide a beam of light from the Sun to the nearest star.\n\n직접 타보기: https://ai-website-warming-earth.vercel.app/light-speed/\n\n거리는 태양에서의 평균 거리 기준이며(보이저 1호는 지구 기준), 행성의 크기와 배치는 실제 비율이 아닙니다.\n\n#빛의속도 #우주 #Shorts",
+    "tags": [
+      "빛의 속도",
+      "우주",
+      "천문학",
+      "태양계",
+      "보이저1호",
+      "웹개발",
+      "Three.js",
+      "Shorts"
+    ],
+    "privacy": "public",
+    "made_for_kids": false
+  }
+}
