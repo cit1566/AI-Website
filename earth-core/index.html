@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>지구 중심까지 | 6,371km 아래로 떠나는 여행</title>
+<meta name="description" content="인류가 판 가장 깊은 구멍은 지구 반지름의 0.2%도 안 됩니다. 스크롤해서 지구 중심까지 내려가 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="지구 중심까지 6,371km">
+<meta property="og:description" content="인류는 어디까지 파 봤을까? 스크롤해서 내려가 보세요.">
+<meta property="og:url" content="https://ai-website-warming-earth.vercel.app/earth-core/">
+<meta property="og:image" content="https://ai-website-warming-earth.vercel.app/earth-core/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%237a3b22'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23f07a24'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffe6a3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--fg:#fbf6ee;--dim:#d3cabd;--acc:#ffc35c;--num:'Barlow Condensed','Noto Sans KR',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#06070b;color:var(--fg);font:400 15px/1.65 'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block}
+body.nogl #bg{background:linear-gradient(#6b4a32,#2a1710)}
+.fix{position:fixed;z-index:2;text-shadow:0 1px 3px #000,0 0 18px rgba(0,0,0,.9)}
+#top{left:18px;top:calc(env(safe-area-inset-top,0px) + 58px);pointer-events:none}
+#depth{font:700 clamp(58px,17vw,96px)/.95 var(--num);font-variant-numeric:tabular-nums}
+#depth small{font-size:.34em;margin-left:6px;color:var(--acc)}
+#stats{display:flex;gap:13px;margin-top:8px}
+#stats span{display:block;font-size:13px;color:var(--dim)}
+#stats b{font:600 21px/1.2 var(--num);font-variant-numeric:tabular-nums}
+#map{position:fixed;z-index:2;right:14px;top:calc(env(safe-area-inset-top,0px) + 62px);width:92px;text-align:center;pointer-events:none}
+#map canvas{width:92px;height:92px}
+#map span{display:block;font-size:13px;text-shadow:0 1px 4px #000}
+#lang,#pill{font:700 13px 'Noto Sans KR',sans-serif;color:var(--fg);background:rgba(8,8,10,.7);border:1px solid rgba(255,255,255,.3);border-radius:99px;cursor:pointer;min-height:40px}
+#lang{position:fixed;z-index:5;right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);padding:0 16px}
+#pill{position:fixed;z-index:3;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);padding:0 18px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#card{left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 66px);max-width:440px;background:rgba(10,8,8,.76);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 18px;text-shadow:none;transition:opacity .3s,transform .3s;pointer-events:none}
+#card.off{opacity:0;transform:translateY(14px)}
+#tag{font:600 16px var(--num);color:var(--acc);letter-spacing:.06em}
+#title{font-size:21px;line-height:1.4;font-weight:900;margin:2px 0 6px}
+#text{color:var(--dim)}
+main{position:relative;z-index:1}
+#hero,#end{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:80px 22px calc(env(safe-area-inset-bottom,0px) + 7vh)}
+#hero{background:linear-gradient(transparent 55%,rgba(3,4,8,.85) 72%)}
+#journey{height:1150vh}
+#hero{justify-content:flex-end}
+#mat{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.14);font-size:13px;color:var(--acc)}
+#how{padding:90px 22px;text-align:center;background:linear-gradient(rgba(6,7,11,0),#06070b 12%);display:flex;flex-direction:column;align-items:center}
+#how h2{font-size:clamp(24px,6.4vw,36px);line-height:1.35;text-wrap:balance}
+#how h3{font-size:18px;margin:44px 0 12px}
+#waves{width:min(100%,420px);height:auto;font:700 13px 'Noto Sans KR',sans-serif}
+.legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--dim);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:7px;background:#5fd8ff}
+.legend .sw::before{background:#ff7a9a}
+#layers{list-style:none;width:min(100%,420px);text-align:left}
+#layers li{display:grid;grid-template-columns:1fr auto;padding:9px 0}
+#layers span{font:600 17px var(--num);color:var(--dim)}
+#layers i{grid-column:1/-1;height:8px;width:var(--w);min-width:3px;background:var(--c);border-radius:4px;margin-top:5px}
+h1{font-size:clamp(28px,7.6vw,52px);line-height:1.35;font-weight:900;text-wrap:balance}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--dim);margin:14px 0 24px;max-width:30em}
+.btn{font:700 16px 'Noto Sans KR',sans-serif;border-radius:99px;min-height:52px;padding:0 28px;border:1px solid rgba(255,255,255,.4);background:rgba(8,8,10,.5);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#1d1204}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.hint{margin-top:16px;font-size:13px;color:var(--dim)}
+#end{justify-content:flex-end;background:linear-gradient(#06070b,rgba(6,7,11,0) 22%,rgba(6,7,11,0) 46%,rgba(3,4,8,.9) 64%)}
+#end h2{font-size:clamp(28px,7.6vw,46px);line-height:1.35;font-weight:900;margin-bottom:14px}
+details{margin-top:34px;max-width:34em;text-align:left;font-size:13px;color:var(--dim)}
+summary{cursor:pointer;text-align:center;min-height:40px}
+details a{color:var(--fg)}
+body.at-top #top,body.at-top #map,body.at-top #card,body.at-top #pill,body.at-end #top,body.at-end #map,body.at-end #card,body.at-end #pill{visibility:hidden}
+@media (max-width:380px){#stats{gap:9px}#stats span{font-size:13px}#stats b{font-size:18px}#map{width:74px;right:12px}#map canvas{width:74px;height:74px}#map span{white-space:nowrap;margin-left:-8px}}
+@media (min-width:800px){#top{left:40px}#card{left:40px;bottom:40px}#map{right:36px;width:170px}#map canvas{width:170px;height:170px}}
+@media (max-height:640px){#card{padding:10px 14px}#title{font-size:17px}#text{font-size:13px}}
+@media (prefers-reduced-motion:reduce){#card{transition:none}}
+</style>
+</head>
+<body class="at-top">
+<canvas id="bg" aria-hidden="true"></canvas>
+<button id="lang" type="button">EN</button>
+<div class="fix" id="top"><div id="depth">0<small>km</small></div>
+ <div id="stats"><div><span data-i="temp"></span><b id="t"></b></div><div><span data-i="pres"></span><b id="p"></b></div><div><span data-i="dens"></span><b id="r"></b></div></div></div>
+<div id="map" aria-hidden="true"><canvas width="340" height="340"></canvas><span id="pct"></span></div>
+<div class="fix off" id="card" aria-live="polite"><div id="tag"></div><div id="title"></div><div id="text"></div><div id="mat"></div></div>
+<button id="pill" type="button"></button>
+<main>
+ <section id="hero">
+  <h1 data-i="h1"></h1>
+  <p class="lead" data-i="lead"></p>
+  <div class="row"><button class="btn main" id="go" type="button" data-i="go"></button></div>
+  <p class="hint" data-i="hint"></p>
+ </section>
+ <div id="journey"></div>
+ <section id="how">
+  <h2 data-i="howh"></h2>
+  <p class="lead" data-i="howp"></p>
+  <svg id="waves" viewBox="-170 -170 340 340" role="img" aria-label="seismic waves"></svg>
+  <p class="legend"><span class="pw" data-i="legp"></span><span class="sw" data-i="legs"></span></p>
+  <h3 data-i="layh"></h3>
+  <ul id="layers"><li style="--c:#8a7a64;--w:.55%"><b data-i="l1"></b><span>0–35 km</span><i></i></li><li style="--c:#7d8f4a;--w:44.8%"><b data-i="l2"></b><span>35–2,890 km</span><i></i></li><li style="--c:#f08a24;--w:35.5%"><b data-i="l3"></b><span>2,890–5,150 km</span><i></i></li><li style="--c:#ffe3a0;--w:19.2%"><b data-i="l4"></b><span>5,150–6,371 km</span><i></i></li></ul>
+ </section>
+ <section id="end">
+  <h2 data-i="endh"></h2>
+  <p class="lead" data-i="endp"></p>
+  <div class="row"><button class="btn main" id="share" type="button" data-i="share"></button><button class="btn" id="again" type="button" data-i="again"></button><a class="btn" href="../" data-i="more"></a></div>
+  <details><summary data-i="srch"></summary>
+   <p data-i="note"></p>
+   <p><a href="https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole">Kola Superdeep Borehole</a> · <a href="https://www.guinnessworldrecords.com/world-records/66169-deepest-mine">Guinness: Deepest mine</a> · <a href="https://education.nationalgeographic.org/resource/core/">National Geographic: Core</a> · <a href="https://www.gia.edu/gems-gemology/spring-2022-diamond-reflections-deep-focus-earthquakes-heartbeat-diamond-factory">GIA: Deep-focus earthquakes</a> · <a href="https://www.livescience.com/planet-earth/geology/whats-the-deepest-occurring-gemstone-on-earth">Live Science: Diamonds</a> · <a href="https://www.nature.com/articles/nature09974">Nature: Deep nematodes</a> · <a href="https://wikipedia.com/wiki/Mantle_transition_zone">Transition zone</a> · <a href="https://www.earth.northwestern.edu/~craig/publish/pdf/rg91.pdf">D″ layer</a></p>
+  </details>
+ </section>
+</main>
+<script>
+// d: 깊이(km), t: 온도(°C, 추정), g: 압력(GPa), r: 밀도(g/cm³, 대표값)
+// 각 언어: [이름, 제목, 설명, 이곳을 이루는 것]
+const W=[
+ {d:0,t:15,g:.0001,r:2.6,ko:['지표','여기서 출발합니다','발밑으로 6,371km. 지각, 맨틀, 외핵, 내핵을 차례로 지나갑니다.','흙 · 퇴적암'],en:['SURFACE','We start here','6,371 km to go: crust, mantle, outer core, inner core.','Soil · sedimentary rock']},
+ {d:2.212,t:45,g:.06,r:2.7,ko:['동굴','사람이 들어간 가장 깊은 동굴','조지아의 베료브키나 동굴은 2,212m까지 내려갑니다. 물이 석회암을 녹여 만든 길입니다.','석회암 · 지하수'],en:['CAVE','The deepest known cave','Veryovkina Cave in Georgia reaches 2,212 m, carved by water through limestone.','Limestone · groundwater']},
+ {d:4,t:60,g:.1,r:2.7,ko:['금광과 지하 생물','여기에도 생명이 있습니다','음펭 금광은 약 4km까지 들어갑니다. 남아프리카 금광의 3.6km 지점에서는 0.5mm 선충의 흔적도 나왔습니다.','규암 · 금맥 · 미생물'],en:['MINES AND DEEP LIFE','Life goes on down here','Mponeng gold mine reaches about 4 km. Traces of a 0.5 mm worm were found 3.6 km down a South African mine.','Quartzite · gold reefs · microbes']},
+ {d:12.262,t:180,g:.33,r:2.8,ko:['콜라 시추공','인류가 판 가장 깊은 곳','러시아의 12,262m 구멍. 예상보다 뜨거운 180°C에 부딪혀 멈췄습니다. 중심까지 거리의 0.2%도 안 됩니다.','화강암 · 편마암'],en:['KOLA BOREHOLE','As far as we have drilled','12,262 m, in Russia. Heat of 180°C, far above forecasts, stopped it. Under 0.2% of the way.','Granite · gneiss']},
+ {d:35,t:500,g:1,r:3.3,ko:['모호면','지각이 끝나고 맨틀 시작','지진파가 갑자기 빨라지는 경계입니다. 대륙에서는 약 35km, 바다 밑에서는 훨씬 얕습니다.','감람암: 감람석 + 휘석'],en:['THE MOHO','Crust ends, mantle begins','Seismic waves suddenly speed up here: about 35 km under continents, much shallower under oceans.','Peridotite: olivine + pyroxene']},
+ {d:100,t:1200,g:3.1,r:3.4,ko:['암석권 바닥','판이 미끄러지는 곳','여기 위쪽이 단단한 판입니다. 깊이는 장소마다 다르고, 아래의 무른 층 위를 아주 천천히 움직입니다.','감람암 · 석류석'],en:['BASE OF THE PLATES','Where plates glide','The rigid plates lie above. The depth varies by place, and they creep over the softer layer below.','Peridotite · garnet']},
+ {d:175,t:1350,g:5.6,r:3.4,ko:['다이아몬드','보석이 만들어지는 곳','대부분의 다이아몬드는 약 150~300km에서 태어나 화산 통로를 타고 올라옵니다. 맨틀은 마그마 바다가 아니라 고체입니다.','탄소 결정 · 감람암'],en:['DIAMONDS','Where gems are born','Most diamonds form about 150–300 km down and ride volcanic pipes up. The mantle is solid, not a magma sea.','Carbon crystals · peridotite']},
+ {d:410,t:1500,g:13.4,r:3.7,ko:['전이대','광물이 모습을 바꿉니다','압력 때문에 감람석의 결정 구조가 더 빽빽해집니다. 410km에서 660km까지가 전이대입니다.','와들리아이트 · 링우다이트'],en:['TRANSITION ZONE','Minerals reshape','Pressure packs olivine into denser crystals. The zone runs from 410 to 660 km.','Wadsleyite · ringwoodite']},
+ {d:700,t:1700,g:26,r:4.4,ko:['깊은 지진','지진이 사라지는 깊이','가라앉는 판을 따라 일어나는 지진은 약 700km까지 관측됩니다. 660km 아래는 하부 맨틀입니다.','브리지마나이트 · 페리클레이스'],en:['DEEP QUAKES','The last earthquakes','Quakes inside sinking plates are recorded down to about 700 km. Below 660 km lies the lower mantle.','Bridgmanite · periclase']},
+ {d:2700,t:3000,g:125,r:5.5,ko:['D″ 층','맨틀의 마지막 200km','지진파가 이상하게 움직이는 층입니다. 광물이 얇은 판처럼 겹친 구조로 바뀐다고 봅니다.','포스트페로브스카이트'],en:['D″ LAYER','The mantle’s last 200 km','Seismic waves behave oddly here. Minerals are thought to turn into a sheet-like form.','Post-perovskite']},
+ {d:2890,t:3700,g:136,r:9.9,ko:['외핵','액체 금속의 바다','암석이 끝나고 녹은 철과 니켈이 시작됩니다. 밀도가 단번에 두 배 가까이 뜁니다.','녹은 철 · 니켈'],en:['OUTER CORE','An ocean of liquid metal','Rock ends and molten iron and nickel begin. Density nearly doubles at once.','Molten iron · nickel']},
+ {d:4000,t:4400,g:240,r:11.1,ko:['지구 발전기','자기장이 태어나는 곳','녹은 금속이 대류하고 자전하며 전류를 만듭니다. 이 자기장이 태양풍으로부터 지구를 지킵니다.','대류하는 액체 금속'],en:['THE GEODYNAMO','Birthplace of the magnetic field','Churning, spinning metal drives electric currents. The field shields us from the solar wind.','Convecting liquid metal']},
+ {d:5150,t:5200,g:329,r:12.8,ko:['내핵','다시 단단해지는 곳','온도는 더 높지만 압력이 너무 커서 철이 고체로 남습니다. 지구가 식으며 내핵은 아주 천천히 자랍니다.','고체 철 · 니켈 결정'],en:['INNER CORE','Solid again','Even hotter, yet pressure keeps the iron solid. As Earth cools, the inner core slowly grows.','Solid iron · nickel crystals']},
+ {d:6371,t:5400,g:364,r:13.1,ko:['지구 중심','도착했습니다','압력은 지표의 약 360만 배. 온도는 태양 표면과 비슷합니다.','철 · 니켈'],en:['CENTER','You made it','About 3.6 million times surface pressure, roughly as hot as the surface of the Sun.','Iron · nickel']}];
+const I={ko:{temp:'온도(추정)',pres:'압력(기압)',dens:'밀도',howh:'아무도 못 본 곳을 어떻게 알까',howp:'지진이 나면 파동이 지구 속을 통과합니다. 빠르기가 바뀌고 꺾이는 모습으로 경계를 알아냅니다. 옆으로 흔드는 S파는 액체를 지나지 못해서, 외핵이 액체라는 걸 알 수 있었습니다.',legp:'P파: 액체도 통과',legs:'S파: 액체에서 막힘',layh:'실제 두께로 본 지구',l1:'지각',l2:'맨틀',l3:'외핵',l4:'내핵',h1:'인류가 판 가장 깊은 구멍은<br>지구의 <em>0.2%</em>도 안 됩니다',lead:'그 아래에는 무엇이 있을까요? 지구 중심까지 6,371km를 내려가 보세요.',go:'자동으로 내려가기',hint:'또는 직접 스크롤하세요 ↓',endh:'6,371km,<br>지구 중심입니다',endp:'인류가 직접 뚫어 본 곳은 12km 남짓. 그 아래는 대부분 지진파를 읽어 알아낸 모습입니다.',share:'친구에게 공유',again:'지표로 돌아가기',more:'다른 사이트 보기',srch:'출처와 주의',note:'깊은 곳의 온도와 압력은 추정치입니다. 특히 핵의 온도는 연구에 따라 약 5,200~6,000°C로 다릅니다. 구간 사이의 값은 직선으로 이은 근삿값이고, 밀도는 지점 부근의 대표값입니다. 지하 단면의 무늬는 암석·광물의 특징을 참고해 그린 상상도이고 구간 간격은 실제 비율이 아닙니다. 절개 지구와 작은 단면도의 층 두께는 실제 비율(지각은 보이도록 조금 굵게)이며, 지표 사진은 NASA Blue Marble 기반입니다.',auto:'▶ 자동',stop:'❚❚ 멈춤',pct:v=>'중심까지 '+v+'%',copied:'주소를 복사했습니다',title:'지구 중심까지 | 6,371km 아래로 떠나는 여행'},
+ en:{temp:'Temp (est.)',pres:'Pressure (atm)',dens:'Density',howh:'How do we know what no one has seen?',howp:'Earthquake waves travel through the planet. Where they change speed and bend, there is a boundary. Sideways-shaking S waves cannot cross liquid, which showed that the outer core is molten.',legp:'P waves cross liquid',legs:'S waves stop at liquid',layh:'Layers at true thickness',l1:'Crust',l2:'Mantle',l3:'Outer core',l4:'Inner core',h1:'Our deepest hole is less than<br><em>0.2%</em> of the way down',lead:'What lies below? Travel 6,371 km to the center of the Earth.',go:'Dive automatically',hint:'or scroll down yourself ↓',endh:'6,371 km.<br>The center of the Earth',endp:'We have only drilled about 12 km. Most of what lies below was worked out from earthquake waves.',share:'Share',again:'Back to the surface',more:'More sites',srch:'Sources and notes',note:'Deep temperatures and pressures are estimates. Core temperature in particular ranges from about 5,200 to 6,000°C between studies. Values between stops are linear approximations. Densities are typical values near each stop. The underground view is an illustration based on rock and mineral features, and its spacing is not to scale. Layer thickness in the cutaway globe and small map is to scale (crust slightly widened to stay visible). Surface imagery is based on NASA Blue Marble.',auto:'▶ Auto',stop:'❚❚ Stop',pct:v=>v+'% to center',copied:'Link copied',title:'To the Center of the Earth | 6,371 km down'}};
+const $=id=>document.getElementById(id),N=W.length-1,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang=new URLSearchParams(location.search).get('lang');
+if(!lang){try{lang=localStorage.getItem('lang')}catch(e){}}
+if(!I[lang])lang=(navigator.language||'ko').startsWith('ko')?'ko':'en';
+
+// ── 지진파 그림 (층 반지름은 실제 비율, 파선은 개념도)
+{const R=150,ci=(r,f)=>`<circle r="${r*R}" fill="${f}"/>`,P=a=>[R*Math.sin(a),-R*Math.cos(a)];
+ let v=ci(1,'#3a2a22')+ci(.546,'#a8561a')+ci(.192,'#d9b266')+`<circle r="${R}" fill="none" stroke="#fff" stroke-opacity=".5"/>`;
+ const ray=(a,k,col)=>{const[x,y]=P(a),m=P(a/2);return `<path d="M0 ${-R}Q${m[0]*k} ${m[1]*k} ${x} ${y}" fill="none" stroke="${col}" stroke-width="2"/>`};
+ for(const[a,k]of[[.5,.86],[1,.74],[1.45,.64]])v+=ray(a,k,'#5fd8ff')+ray(-a,k,'#ff7a9a');
+ // 외핵에서 꺾이는 P파, 경계에서 멈추는 S파
+ for(const x of[14,34])v+=`<path d="M0 ${-R}L${x} ${-.53*R}L${x*.55} ${.5*R}L${x*1.1} ${R*Math.sqrt(1-(x*1.1/R)**2)}" fill="none" stroke="#5fd8ff" stroke-width="2"/><path d="M0 ${-R}L${-x} ${-.546*R}" stroke="#ff7a9a" stroke-width="2"/><circle cx="${-x}" cy="${-.546*R}" r="3.5" fill="#ff7a9a"/>`;
+ document.getElementById('waves').innerHTML=v+`<circle cy="${-R}" r="6" fill="#fff"/>`}
+
+// ── 배경: 화면의 세로 위치가 곧 깊이가 되는 WebGL 단면
+const TEX_DAY='../warming-earth/tex/day.jpg',TEX_CLOUD='../warming-earth/tex/clouds.jpg';let redraw=false;
+const cv=$('bg'),gl=cv.getContext('webgl',{antialias:false});let loc={};
+if(gl){
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}';
+const FS=`precision highp float;uniform vec2 res;uniform float u,time,globe,gy,gr,open_;uniform sampler2D day,cloud;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(7.1,3.7);a*=.5;}return s;}
+// x: 가장 가까운 거리, y: 경계까지, z: 알갱이 고유값
+vec3 vor(vec2 p){vec2 i=floor(p),f=fract(p);float a=8.,b=8.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=vec2(h(i+g),h(i+g+31.7));float d=length(g+o-f);if(d<a){b=a;a=d;id=h(i+g+5.3);}else if(d<b)b=d;}return vec3(a,b-a,id);}
+// 비스듬한 면으로 깎인 광물 알갱이
+vec3 grain(vec2 p,vec3 c1,vec3 c2,float glint){vec3 v=vor(p+vec2(n(p*1.7),n(p*1.7+9.))*.45);vec3 c=mix(c1,c2,v.z);
+ float face=dot(normalize(vec2(h(vec2(v.z,1.))-.5,h(vec2(v.z,2.))-.5)),vec2(-.6,.8));c*=.82+.3*face+.22*(n(p*7.)-.5);
+ c*=.55+.45*smoothstep(0.,.09,v.y);c+=glint*smoothstep(.8,1.,face)*step(.55,v.z)*smoothstep(.3,.0,v.x);return c;}
+
+vec3 section(vec2 q,float sy,float x){
+ float w=u+(sy-.52)*1.15;vec2 p=vec2(x*3.,w*3.4);
+ float warp=(fbm(vec2(x*2.2,w*1.2))-.5)*.3,d=w+warp;float g=fbm(p*9.),f=fbm(p*2.);vec3 c;
+ if(d<2.45){ // 퇴적층: 두께가 다른 지층과 단층
+  float fault=step(.16,x+(w-1.)*.28);float yy=d+fault*.11+(fbm(vec2(x*1.4,3.))-.5)*.16;
+  float band=floor((yy+n(vec2(yy*7.,1.))*.11)*13.);float k=h(vec2(band,4.));
+  c=k<.33?mix(vec3(.56,.42,.27),vec3(.71,.57,.38),g):k<.66?mix(vec3(.3,.22,.17),vec3(.43,.31,.22),g):mix(vec3(.44,.43,.39),vec3(.62,.59,.51),g);
+  c*=.84+.3*fbm(vec2(x*7.,yy*70.))+.22*(n(p*55.)-.5);
+  c=mix(c,vec3(.7,.66,.57),step(.8,n(p*16.))*step(k,.33)*.6);
+  c*=1.-.45*exp(-abs(x+(w-1.)*.28-.16)*220.);
+  c=mix(vec3(.17,.1,.06)*(.7+g),c,smoothstep(.04,.13,d));
+ }else if(d<4.){ // 결정질 지각: 화강암과 편마암
+  float fol=fbm(vec2(x*2.+fbm(p)*.9,d*14.));
+  c=grain(p*15.,vec3(.66,.5,.44),vec3(.8,.77,.72),.25);vec3 v=vor(p*24.);c=mix(c,vec3(.09,.08,.08),step(.73,v.z));
+  c*=.62+.66*fol;c=mix(c,vec3(.23,.22,.21)*(.7+g),smoothstep(3.4,4.,d));
+  c+=vec3(1.,.74,.25)*smoothstep(.014,0.,abs(fbm(p*1.3+4.)-.5))*smoothstep(.6,0.,abs(d-2.55));
+ }else if(d<7.){ // 상부 맨틀: 감람암(녹색 감람석, 짙은 휘석, 붉은 석류석)
+  c=grain(p*7.5,vec3(.2,.27,.09),vec3(.43,.48,.18),.3);vec3 v=vor(p*9.+3.);
+  c=mix(c,vec3(.12,.15,.1)*(.8+g),step(.8,v.z)*.85);c=mix(c,vec3(.34,.08,.08)*(.7+g)+.14*smoothstep(.25,0.,v.x),step(v.z,.045));
+  c*=mix(1.,.72,smoothstep(5.,7.,d));c+=vec3(.5,.12,0.)*smoothstep(4.6,7.,d)*(1.-smoothstep(0.,.14,vor(p*6.5).y))*.8;
+ }else if(d<8.){ // 전이대: 푸른 링우다이트
+  c=grain(p*8.5,vec3(.08,.17,.36),vec3(.19,.4,.56),.5);c+=vec3(.55,.15,0.)*(1.-smoothstep(0.,.12,vor(p*8.5).y))*.55;
+ }else if(d<10.){ // 하부 맨틀: 촘촘하고 달아오른 브리지마나이트
+  float k=(d-8.)/2.;c=grain(p*11.,vec3(.24,.11,.05),vec3(.5,.25,.09),.3);
+  float flow=fbm(vec2(x*3.+fbm(p*.7)*2.,w*.8-time*.015));
+  c=mix(c,c*vec3(1.9,1.1,.6)+vec3(.18,.03,0.),smoothstep(.45,.72,flow)*(.4+.6*k));
+  // D″: 납작하게 겹친 판
+  float dd=smoothstep(9.,9.4,d);vec3 s=grain(vec2(x*9.,d*46.),vec3(.34,.13,.06),vec3(.72,.34,.1),.35);c=mix(c,s,dd);
+ }else if(d<12.){ // 외핵: 대류 기둥
+  vec2 s=vec2(x*5.,w*2.2);s+=vec2(fbm(s+time*.08),fbm(s*1.3-time*.06))*2.6;float m=fbm(s+vec2(0.,time*.11));
+  c=mix(vec3(.5,.11,0.),vec3(1.,.48,.03),smoothstep(.28,.58,m));c=mix(c,vec3(1.,.9,.52),smoothstep(.55,.8,m));
+  c+=vec3(1.,.8,.35)*pow(1.-abs(2.*fbm(vec2(x*11.+fbm(s)*2.,w*.9-time*.2))-1.),9.)*.35;
+  // 자기력선
+  float field=abs(sin((x+.16*sin(w*2.1))*24.));c+=vec3(.35,.75,1.)*smoothstep(.1,0.,field)*smoothstep(.8,0.,abs(w-11.))*(.35+.3*sin(w*14.-time*3.));
+ }else{ // 내핵: 가지 모양으로 자란 철 결정
+  c=grain(vec2(x*7.+w*2.,w*13.-x*4.),vec3(.78,.62,.4),vec3(1.,.9,.68),.3);
+  float dn=pow(1.-abs(2.*fbm(vec2(x*16.+w*7.,w*5.))-1.),6.);c+=vec3(.3,.24,.14)*dn;
+  c=mix(c,vec3(1.,.95,.82),smoothstep(12.6,13.4,d)*.6);
+ }
+ // 섭입하는 판과 심발 지진
+ if(w>5.&&w<8.7){float sx=-.42+(w-5.)*.17+(fbm(vec2(w*2.,7.))-.5)*.06;float slab=smoothstep(.07,.05,abs(x-sx))*smoothstep(8.7,8.2,w);
+  c=mix(c,vec3(.12,.15,.17)*(.7+g*.9),slab*.9);c+=vec3(.6,.75,.8)*smoothstep(.008,0.,abs(x-sx+.06))*slab*.5;
+  vec2 cell=vec2((x-sx)*14.,w*5.);float ph=fract(time*.6+h(floor(cell))*7.);
+  c+=vec3(1.,.95,.6)*slab*step(.6,h(floor(cell)+2.))*(smoothstep(.12,0.,length(fract(cell)-.5))+smoothstep(.06,0.,abs(length(fract(cell)-.5)-ph*.5))*(1.-ph))*smoothstep(8.4,7.8,w);}
+ // 다이아몬드와 킴벌라이트 통로
+ if(w>2.6&&w<6.9){float kx=.33+(fbm(vec2(w*3.,2.))-.5)*.1-(6.-w)*.012;float wid=.012+.035*smoothstep(4.,6.6,w);
+  float pipe=smoothstep(wid,wid*.6,abs(x-kx))*smoothstep(6.9,6.4,w);c=mix(c,grain(p*20.,vec3(.12,.14,.13),vec3(.4,.38,.3),.2),pipe*smoothstep(2.6,3.4,w));}
+ if(abs(w-6.)<.6){vec2 gp=vec2(x,w/1.15)*17.;vec2 id=floor(gp),o=fract(gp)-.5-(vec2(h(id),h(id+8.))-.5)*.4;float r=abs(o.x)*1.25+abs(o.y);float on=step(.86,h(id+3.))*smoothstep(.6,.2,abs(w-6.));
+  float facet=.55+.25*sign(o.x)+.2*sign(o.y);c=mix(c,mix(vec3(.45,.75,.9),vec3(1.),facet),smoothstep(.23,.2,r)*on);c+=vec3(.5,.8,1.)*exp(-r*9.)*on*.5*(.6+.4*sin(time*3.+h(id)*30.));}
+ // 동굴: 종유석과 지하수
+ {vec2 e=vec2((x+.25)*1.,(w-1.)/1.15);float rr=length(e*vec2(1.,1.9))+(fbm(e*16.)-.5)*.09;
+  if(rr<.15){float top=-.06+pow(n(vec2(x*55.,2.)),3.)*.075;c=vec3(.035,.03,.028)+vec3(.09,.06,.04)*smoothstep(.07,.15,rr);
+   if(e.y<top)c=vec3(.5,.42,.3)*(.5+n(vec2(x*120.,w*9.)));if(e.y>.038){c=mix(vec3(.05,.22,.26),vec3(.2,.5,.52),smoothstep(.038,.08,e.y));c+=smoothstep(.004,0.,abs(e.y-.041))*.4;}}
+  c=mix(c,c*.5,smoothstep(.012,0.,abs(rr-.156)));}
+ // 광산 갱도와 조명
+ for(int i=0;i<3;i++){float fi=float(i);float ly=(w-(1.82+fi*.19))/1.15;float side=i==1?-x:x;
+  if(side>.03&&side<.34-fi*.05&&abs(ly)<.015){c=vec3(.07,.05,.035);c+=vec3(1.,.75,.3)*exp(-length(vec2(fract(side*16.)-.5,ly*16.))*7.);c=mix(c,vec3(.45,.3,.16),step(.011,abs(ly))+step(.92,fract(side*32.)));}}
+ // 층 경계
+ c+=vec3(1.,.85,.6)*(exp(-abs(d-4.)*110.)*.5+exp(-abs(d-7.)*120.)*.25+exp(-abs(d-8.)*120.)*.25+exp(-abs(d-10.)*60.)+exp(-abs(d-12.)*60.)*.9);
+ // 하늘, 산, 시추탑
+ float ground=(fbm(vec2(x*5.,1.))-.5)*.035;
+ if(w<ground){float a=(ground-w)/1.15;c=mix(vec3(.98,.66,.4),vec3(.33,.36,.55),smoothstep(0.,.2,a));c=mix(c,vec3(.02,.035,.1),smoothstep(.16,.5,a));
+  c+=step(.99,h(floor(q*140.)))*smoothstep(.3,.05,length(fract(q*140.)-.5))*smoothstep(.2,.45,a);
+  float m1=.045+fbm(vec2(x*4.,9.))*.13;if(a<m1)c=mix(vec3(.21,.18,.27),vec3(.36,.25,.29),smoothstep(m1,0.,a));
+  float m2=.012+fbm(vec2(x*9.,4.))*.07;if(a<m2)c=vec3(.08,.07,.1);
+  // 격자 시추탑
+  float tx=abs(x),th=.17;if(a<th){float half_=mix(.052,.009,a/th);float leg=smoothstep(.0035,.0015,abs(tx-half_));
+   float br=step(tx,half_)*smoothstep(.0025,.001,abs(abs(fract(a*36.)-.5)*2.*half_-tx));float deck=step(tx,half_)*step(abs(fract(a*18.)-.02),.035);
+   c=mix(c,vec3(.05,.045,.05),max(leg,max(br,deck)));}
+  c+=vec3(1.,.25,.15)*exp(-length(vec2(x,a-.174))*260.);
+ }else if(w<ground+.028)c=vec3(.14,.2,.08)*(.5+n(q*240.));
+ // 통로와 탐사선
+ float inside=step(ground,w)*step(w,u);float hw=.024;
+ if(inside>.5&&abs(x)<hw){c*=.25;c+=vec3(1.,.8,.5)*.14*exp(-(u-w)*8.);c=mix(c,vec3(.55,.5,.45),smoothstep(.0022,.001,abs(x))*.7);}
+ if(w>ground&&w<u)c=mix(c,vec3(.6,.56,.5)*(.6+.8*step(.5,fract(w*34.))),smoothstep(.0035,.002,abs(abs(x)-hw)));
+ vec2 e=vec2(x,sy-.52);
+ c*=1.+.55*exp(-length(e)*7.)*step(ground,w)*step(d,8.);
+ float body=length(vec2(e.x,max(abs(e.y)-.022,0.)))-.023;
+ c+=vec3(1.,.82,.5)*exp(-max(body,0.)*40.)*.35;
+ if(body<0.){float nx=clamp(e.x/.023,-1.,1.);c=mix(vec3(.2,.22,.27),vec3(.85,.87,.92),sqrt(1.-nx*nx))*(1.-.35*nx)+pow(max(0.,1.-abs(nx+.35)*3.),3.)*.35;
+  c*=1.-.45*step(abs(abs(e.y)-.017),.0022);
+  if(e.y>.026)c=mix(vec3(.75,.55,.25),vec3(.3,.2,.1),step(.5,fract((e.y*190.)+e.x*120.)));
+  float win=length(e-vec2(0.,-.006));if(win<.0105)c=vec3(.12,.14,.18);if(win<.008)c=mix(vec3(.2,.65,.9),vec3(.85,1.,1.),smoothstep(.008,0.,length(e-vec2(-.003,-.009))));}
+ c*=1.-.45*dot(vec2(x,sy-.5),vec2(x,sy-.5));
+ return c;}
+
+// ── 실제 지표 사진을 입힌 3D 절개 지구
+mat3 rotY(float a){return mat3(cos(a),0.,-sin(a),0.,1.,0.,sin(a),0.,cos(a));}
+vec3 layer(float r,vec3 P,vec2 f){ // r: 0(중심)~1(지표)
+ vec3 c;float a=atan(f.y,f.x);float g=fbm(f*26.),sw=fbm(f*7.+vec2(fbm(f*9.+time*.05),fbm(f*9.-time*.04))*2.2);
+ if(r>.985)c=mix(vec3(.34,.27,.2),vec3(.6,.52,.4),g);
+ else if(r>.897)c=mix(vec3(.3,.36,.1),vec3(.53,.47,.14),g)*(.85+.3*n(f*120.));
+ else if(r>.546){c=mix(vec3(.36,.07,.03),vec3(.83,.28,.04),smoothstep(.897,.546,r));c*=.68+.75*sw;c+=vec3(.25,.08,0.)*pow(n(f*60.),3.);}
+ else if(r>.192){c=mix(vec3(.95,.34,.0),vec3(1.,.8,.25),smoothstep(.32,.68,sw));c=mix(c,vec3(1.,.66,.12),smoothstep(.546,.19,r)*.4);}
+ else c=mix(vec3(1.,.97,.86),vec3(1.,.77,.36),r/.192)*(.93+.14*n(f*60.));
+ c*=1.-.55*(exp(-abs(r-.897)*260.)+exp(-abs(r-.985)*500.));
+ c+=vec3(1.,.82,.45)*(exp(-abs(r-.546)*150.)+exp(-abs(r-.192)*170.))*.75;
+ return c;}
+vec3 space(vec2 q){vec3 c=mix(vec3(.012,.018,.04),vec3(.02,.012,.03),fbm(q*2.));
+ vec2 s=q*90.;c+=step(.975,h(floor(s)))*smoothstep(.22,.02,length(fract(s)-.5))*(.4+h(floor(s)+4.));return c;}
+vec3 planet(vec2 q,vec2 sc){
+ vec3 col=space(q);
+ vec2 uv=sc/gr;float rr=length(uv);
+ col+=vec3(.2,.48,1.)*exp(-max(rr-1.,0.)*22.)*.55*step(1.,rr);
+ // 카메라는 살짝 위에서 내려다본다
+ float tilt=-.48;mat3 tx=mat3(1.,0.,0.,0.,cos(tilt),sin(tilt),0.,-sin(tilt),cos(tilt));
+ mat3 cam=rotY(.72+sin(time*.22)*.16)*tx;
+ vec3 ro=cam*vec3(uv,3.),rd=cam*vec3(0.,0.,-1.);
+ float b=dot(ro,rd),cc=dot(ro,ro)-1.,disc=b*b-cc;if(disc<0.)return col;
+ float s0=-b-sqrt(disc),s1=-b+sqrt(disc);
+ // 잘라낸 1/4 (x>0, z>0, y>0)
+ vec3 t3=-ro/rd;vec3 lo=vec3(-1e3),hi=vec3(1e3);
+ if(rd.x>0.)lo.x=t3.x;else hi.x=t3.x;if(rd.y>0.)lo.y=t3.y;else hi.y=t3.y;if(rd.z>0.)lo.z=t3.z;else hi.z=t3.z;
+ float c0=max(lo.x,max(lo.y,lo.z)),c1=min(hi.x,min(hi.y,hi.z));
+ float t=s0;bool cut=false;vec3 face=vec3(0.);
+ if(c1>c0&&s0>c0&&s0<c1){t=c1;cut=true;if(t>s1)return col;
+  face=abs(t-hi.x)<1e-3?vec3(1,0,0):abs(t-hi.y)<1e-3?vec3(0,1,0):vec3(0,0,1);}
+ vec3 P=ro+rd*t;vec3 L=normalize(cam*vec3(-.55,.55,.62));
+ if(cut){float r=length(P);vec2 f=face.x>.5?P.zy:face.y>.5?P.xz:P.xy;vec3 c=layer(r,P,f);
+  float shade=face.y>.5?1.:face.x>.5?.8:.92;c*=mix(shade,1.,smoothstep(.55,.15,r));
+  // 모서리의 그늘
+  float edge=min(face.x>.5?min(abs(P.y),abs(P.z)):face.y>.5?min(abs(P.x),abs(P.z)):min(abs(P.x),abs(P.y)),1.);
+  c*=1.-.3*exp(-edge*28.)*smoothstep(.19,.6,r);
+  c*=.78+.22*smoothstep(1.,.93,r);return mix(col,c,smoothstep(1.,.996,r));}
+ vec3 N=P;float lat=asin(clamp(N.y,-1.,1.)),lon=atan(N.x,N.z);
+ // 지표 사진의 경도 위치
+ vec2 st=vec2(fract((lon+2.6)/6.28318+.5),.5+lat/3.14159);
+ vec3 g=texture2D(day,st).rgb;float cl=texture2D(cloud,st+vec2(time*.002,0.)).r;
+ float lit=smoothstep(-.25,.85,dot(N,L));g=pow(g,vec3(.9))*1.15;g=mix(g,vec3(1.),smoothstep(.1,.9,cl)*.85);
+ vec3 c=g*(.28+lit*.95);float rim=pow(1.-max(dot(N,-rd),0.),2.4);c=mix(c,vec3(.35,.65,1.),rim*.75*(.3+.7*lit));
+ return mix(col,c,smoothstep(0.,.006,disc));}
+
+void main(){
+ vec2 q=gl_FragCoord.xy/res.y;float sy=1.-gl_FragCoord.y/res.y;float x=q.x-.5*res.x/res.y;
+ vec3 c=vec3(0.);
+ if(globe<.999)c=section(q,sy,x);
+ if(globe>.001)c=mix(c,planet(q,vec2(x,gy-sy)),globe);
+ gl_FragColor=vec4(c,1.);}`;
+ const pr=gl.createProgram();for(const[type,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));gl.attachShader(pr,s)}
+ gl.linkProgram(pr);
+ if(gl.getProgramParameter(pr,gl.LINK_STATUS)){gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  for(const k of['res','u','time','globe','gy','gr','day','cloud'])loc[k]=gl.getUniformLocation(pr,k);
+  // 지표 사진 (더워지는 지구와 같은 파일을 함께 쓴다)
+  ['day','cloud'].forEach((k,i)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(i?[0,0,0]:[30,70,120]));gl.uniform1i(loc[k],i);
+   const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);dirty=true;redraw=true};
+   im.src=i?TEX_CLOUD:TEX_DAY})}else document.body.classList.add('nogl');
+}else document.body.classList.add('nogl');
+function resize(){const s=Math.min(devicePixelRatio,1.5);cv.width=innerWidth*s;cv.height=innerHeight*s;if(gl)gl.viewport(0,0,cv.width,cv.height);dirty=true}
+
+// ── 실제 비율 지구 단면도
+const mc=document.querySelector('#map canvas').getContext('2d');
+function drawMap(d){const c=170,R=160,r=k=>R*(6371-k)/6371;mc.clearRect(0,0,340,340);
+ for(const[k,col]of[[0,'#8a6a4a'],[35,'#7a2e17'],[2890,'#f08a24'],[5150,'#ffe3a0']]){mc.beginPath();mc.arc(c,c,r(k),0,7);mc.fillStyle=col;mc.fill()}
+ mc.strokeStyle='#fff';mc.lineWidth=3;mc.beginPath();mc.arc(c,c,R,0,7);mc.stroke();
+ const y=c-r(d);mc.beginPath();mc.moveTo(c,c-R);mc.lineTo(c,y);mc.stroke();mc.beginPath();mc.arc(c,y,11,0,7);mc.fillStyle='#38d6ff';mc.fill();mc.stroke()}
+
+const journey=$('journey');
+const range=()=>{const a=journey.offsetTop,b=$('how').offsetTop-innerHeight;return[a,b]};
+const uNow=()=>{const[a,b]=range();return Math.max(0,Math.min(1,(scrollY-a)/(b-a)))*N};
+let dirty=true,shown=-1,auto=null,u=0,last=0;
+const nf=(v,m=0)=>v.toLocaleString(lang==='ko'?'ko-KR':'en-US',{maximumFractionDigits:m,minimumFractionDigits:m});
+function atm(g){const a=g*9869;return a<10?'1':nf(Number(a.toPrecision(a<1e4?2:3)))}
+function hud(){
+ const i=Math.min(N-1,Math.floor(u)),f=u-i,A=W[i],B=W[i+1],mix=k=>A[k]+(B[k]-A[k])*f,d=mix('d');
+ $('depth').firstChild.nodeValue=nf(d,d<100?1:0);
+ $('t').textContent=nf(Math.round(mix('t')/(d>35?10:1))*(d>35?10:1))+'°C';$('p').textContent=atm(mix('g'));
+ $('r').textContent=nf(mix('r'),1);
+ $('pct').textContent=I[lang].pct(nf(d/6371*100,d<637?2:0));drawMap(d);
+ const k=Math.round(u);$('card').classList.toggle('off',Math.abs(u-k)>.38);
+ if(k!==shown){shown=k;const[tag,title,text,mat]=W[k][lang];$('mat').textContent=mat;$('tag').textContent=tag;$('title').textContent=title;$('text').textContent=text}
+}
+function setLang(l){lang=l;try{localStorage.setItem('lang',l)}catch(e){}document.documentElement.lang=l;document.title=I[l].title;
+ document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=I[l][e.dataset.i]);$('lang').textContent=l==='ko'?'EN':'한국어';$('pill').textContent=I[l][auto?'stop':'auto'];shown=-1;dirty=true}
+$('lang').onclick=()=>setLang(lang==='ko'?'en':'ko');
+
+// ── 자동 하강: 각 지점에서 잠시 머문다
+function stopAuto(){auto=null;$('pill').textContent=I[lang].auto}
+function startAuto(){const k=Math.floor(uNow()+.02);auto={k:Math.min(k,N-1),t:0,from:uNow()};$('pill').textContent=I[lang].stop}
+const Y=v=>{const[a,b]=range();return a+v/N*(b-a)};
+function step(dt){auto.t+=dt;const move=1.7,hold=3.4,e=Math.min(1,auto.t/move),s=e<.5?4*e*e*e:1-Math.pow(2-2*e,3)/2;
+ scrollTo({top:Y(auto.from+(auto.k+1-auto.from)*s),behavior:'instant'});
+ if(auto.t>move+hold){auto.k++;auto.from=auto.k;auto.t=0;if(auto.k>=N){stopAuto();$('how').scrollIntoView({behavior:still?'instant':'smooth'})}}}
+$('go').onclick=()=>{scrollTo({top:Y(0),behavior:'instant'});startAuto()};
+$('pill').onclick=()=>auto?stopAuto():startAuto();
+for(const ev of['wheel','touchstart'])addEventListener(ev,e=>{if(auto&&!e.target.closest('button'))stopAuto()},{passive:true});
+addEventListener('keydown',e=>{if(auto&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!e.target.closest('button'))stopAuto()});
+$('again').onclick=()=>scrollTo({top:0,behavior:still?'instant':'smooth'});
+$('share').onclick=async()=>{const data={title:I[lang].title,url:location.origin+location.pathname+'?lang='+lang};
+ try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);$('share').textContent=I[lang].copied}}catch(e){if(e.name!=='AbortError')prompt('URL',data.url)}};
+
+let G=1,GY=.3,GR=.25;
+function globeState(){const H=innerHeight,y=scrollY,how=$('how').offsetTop,end=$('end').offsetTop,wide=innerWidth/H;
+ const heroG=1-Math.min(1,Math.max(0,(y-H*.12)/(H*.55))),endG=y>how-H*.5?1:0;
+ G=Math.max(heroG,endG);const low=H<700;GY=low?.22:endG?.27:.3;GR=Math.min(low?.18:.25,wide*.43)*(1+(1-heroG)*(endG?0:1.6))}
+function draw(time){if(gl&&loc.u){globeState();gl.uniform2f(loc.res,cv.width,cv.height);gl.uniform1f(loc.u,u);gl.uniform1f(loc.time,time);gl.uniform1f(loc.globe,G);gl.uniform1f(loc.gy,GY);gl.uniform1f(loc.gr,GR);gl.drawArrays(gl.TRIANGLES,0,3)}}
+function frame(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;if(auto)step(dt);
+ const target=uNow(),moved=Math.abs(target-u)>.0005||scrollY!==lastY||redraw;lastY=scrollY;redraw=false;u=still||auto?target:u+(target-u)*Math.min(1,dt*10);
+ const hero=scrollY<innerHeight*.82,end=scrollY>$('how').offsetTop-innerHeight*.7;
+ document.body.classList.toggle('at-top',hero);document.body.classList.toggle('at-end',end);
+ if(moved||dirty){hud();dirty=false}
+ if(!still||moved)draw(now/1000);
+ loop=requestAnimationFrame(frame)}
+let loop,lastY=-1;
+addEventListener('resize',()=>{resize();draw(0)});resize();setLang(lang);draw(0);loop=requestAnimationFrame(frame);
+// 숏츠 촬영용: 원하는 여정 좌표와 시각을 그대로 그린다
+window.__seek=(v,time)=>{cancelAnimationFrame(loop);u=v;document.body.classList.remove('at-top','at-end');scrollTo({top:Y(v),behavior:'instant'});shown=-1;hud();draw(time)};
+</script>
+</body>
+</html>

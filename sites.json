@@ -14,5 +14,13 @@
     "date": "2026-12-23",
     "cover": "light-speed/cover.jpg",
     "tags": ["3D", "Three.js", "우주"]
+  },
+  {
+    "slug": "earth-core",
+    "title": "지구 중심까지",
+    "desc": "인류가 판 가장 깊은 구멍은 지구의 0.2%도 안 됩니다. 6,371km 아래 중심까지 내려갑니다.",
+    "date": "2026-12-25",
+    "cover": "earth-core/cover.jpg",
+    "tags": ["WebGL", "지구과학", "한·영"]
   }
 ]
