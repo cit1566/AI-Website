@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-27",
   "how_to": "https://ai-website-warming-earth.vercel.app/uploads/MUSE.md",
   "items": [
     {
@@ -15,6 +15,13 @@
       "status": "ready",
       "created": "2026-12-24",
       "package": "https://ai-website-warming-earth.vercel.app/uploads/light-speed/package.json"
+    },
+    {
+      "slug": "earth-core",
+      "title": "지구 중심까지",
+      "status": "ready",
+      "created": "2026-12-27",
+      "package": "https://ai-website-warming-earth.vercel.app/uploads/earth-core/package.json"
     }
   ]
 }

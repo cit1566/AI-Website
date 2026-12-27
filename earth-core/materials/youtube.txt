@@ -1,0 +1,16 @@
+[제목]
+지금 땅을 끝까지 판다면? #Shorts
+
+[설명]
+인류가 가장 깊이 판 곳은 겨우 12km. 지구 중심까지의 0.2%도 안 됩니다.
+지표에서 중심까지 6,371km를 내려가는 웹사이트를 만들었어요.
+Travel 6,371 km down to the center of the Earth.
+
+직접 내려가기: https://ai-website-warming-earth.vercel.app/earth-core/
+
+깊은 곳의 온도와 압력은 추정치이며, 지하 단면의 무늬는 상상도이고 구간 간격은 실제 비율이 아닙니다.
+
+#지구과학 #과학상식 #Shorts
+
+[태그]
+지구 중심, 지구과학, 과학상식, 콜라 시추공, 맨틀, 웹개발, WebGL, Shorts

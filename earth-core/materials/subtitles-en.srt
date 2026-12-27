@@ -1,0 +1,50 @@
+1
+00:00:00,000 --> 00:00:01,989
+What if you dug
+straight down?
+
+2
+00:00:01,989 --> 00:00:04,486
+Our record:
+only 12 km
+
+3
+00:00:04,486 --> 00:00:06,631
+Not even 0.2% of the way
+
+4
+00:00:06,631 --> 00:00:07,778
+Let's go deeper
+
+5
+00:00:07,778 --> 00:00:10,168
+35 km: the crust ends here
+
+6
+00:00:10,168 --> 00:00:12,948
+175 km:
+where diamonds are born
+
+7
+00:00:12,948 --> 00:00:15,829
+From 2,890 km:
+an ocean of molten iron
+
+8
+00:00:15,829 --> 00:00:18,089
+But the inner core
+is solid
+
+9
+00:00:18,089 --> 00:00:19,978
+The center of the Earth
+
+10
+00:00:19,978 --> 00:00:22,706
+This Earth is actually
+a website I built
+
+11
+00:00:22,706 --> 00:00:26,993
+Follow: the next one
+will be hands-on too

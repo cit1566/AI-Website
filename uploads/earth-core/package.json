@@ -1,0 +1,36 @@
+{
+  "slug": "earth-core",
+  "title": "지구 중심까지",
+  "status": "ready",
+  "created": "2026-12-27",
+  "site": "https://ai-website-warming-earth.vercel.app/earth-core/",
+  "video": "https://ai-website-warming-earth.vercel.app/uploads/earth-core/video.mp4",
+  "cover": "https://ai-website-warming-earth.vercel.app/uploads/earth-core/cover.jpg",
+  "video_spec": {
+    "width": 1080,
+    "height": 1920,
+    "duration_sec": 27.0,
+    "format": "mp4 h264 aac"
+  },
+  "instagram": {
+    "type": "reel",
+    "caption": "지금 땅을 끝까지 판다면, 어디까지 갈 수 있을까요?\n인류의 최고 기록은 겨우 12km. 지구 중심까지의 0.2%도 안 돼요.\n\nWhat if you dug straight down? Our record is only 12 km.\n\n사실 영상 속 지구는 제가 만든 웹사이트예요.\n프로필 링크에서 직접 중심까지 내려가 보세요.\n다음 기록도 직접 만져볼 수 있게 만들게요. 팔로우하고 함께 가요.\n\n맨틀은 마그마 바다가 아니라 단단한 암석이에요. 알고 계셨나요? 댓글로 알려주세요.\n\n#지구과학 #과학상식 #웹개발 #개발자 #webgl",
+    "share_to_feed": true
+  },
+  "youtube": {
+    "title": "지금 땅을 끝까지 판다면? #Shorts",
+    "description": "인류가 가장 깊이 판 곳은 겨우 12km. 지구 중심까지의 0.2%도 안 됩니다.\n지표에서 중심까지 6,371km를 내려가는 웹사이트를 만들었어요.\nTravel 6,371 km down to the center of the Earth.\n\n직접 내려가기: https://ai-website-warming-earth.vercel.app/earth-core/\n\n깊은 곳의 온도와 압력은 추정치이며, 지하 단면의 무늬는 상상도이고 구간 간격은 실제 비율이 아닙니다.\n\n#지구과학 #과학상식 #Shorts",
+    "tags": [
+      "지구 중심",
+      "지구과학",
+      "과학상식",
+      "콜라 시추공",
+      "맨틀",
+      "웹개발",
+      "WebGL",
+      "Shorts"
+    ],
+    "privacy": "public",
+    "made_for_kids": false
+  }
+}

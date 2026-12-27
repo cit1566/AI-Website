@@ -34,3 +34,9 @@
 - 지진파로 내부를 알아낸 방법, 실제 두께 비교
 
 추가 출처: https://www.nature.com/articles/nature09974 · https://wikipedia.com/wiki/Mantle_transition_zone · https://www.earth.northwestern.edu/~craig/publish/pdf/rg91.pdf
+
+## 숏츠 (2026-12-27)
+
+- 대본: `shorts-script.md`, 자막: `subtitles-ko.srt` / `subtitles-en.srt`, 업로드 문구: `instagram.txt` / `youtube.txt`
+- 영상과 뮤즈 업로드 패키지: `uploads/earth-core/` (대기열 `ready`)
+- 지난 릴스(빛의 속도) 결과를 반영: 28초 안팎, 질문형 훅, 마지막 팔로우 안내, 캡션 끝 댓글 질문, 해시태그 5개
