@@ -5,14 +5,14 @@
     {
       "slug": "warming-earth",
       "title": "더워지는 지구",
-      "status": "ready",
+      "status": "done",
       "created": "2026-12-20",
       "package": "https://ai-website-warming-earth.vercel.app/uploads/warming-earth/package.json"
     },
     {
       "slug": "light-speed",
       "title": "빛의 속도",
-      "status": "ready",
+      "status": "done",
       "created": "2026-12-24",
       "package": "https://ai-website-warming-earth.vercel.app/uploads/light-speed/package.json"
     },
