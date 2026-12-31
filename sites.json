@@ -22,5 +22,13 @@
     "date": "2026-12-25",
     "cover": "earth-core/cover.jpg",
     "tags": ["WebGL", "지구과학", "한·영"]
+  },
+  {
+    "slug": "life-squares",
+    "title": "남은 칸",
+    "desc": "태어난 날을 적으면 한 칸이 한 달인 원고지에 지나온 시간이 채워집니다. 오늘의 한 칸을 적어 카카오톡·인스타로 나눠 보세요.",
+    "date": "2026-12-31",
+    "cover": "life-squares/cover.jpg",
+    "tags": ["Canvas", "인생 달력", "한·영"]
   }
 ]
