@@ -1,0 +1,11 @@
+[제목]
+당신에게 벚꽃은 몇 번 남았을까요? | 남은 칸 #Shorts · elevenlabs.io
+
+[설명]
+한 칸은 한 달, 84년은 원고지 1,008칸. 생년월일을 적으면 남은 날과 남은 벚꽃을 보여 주는 웹사이트를 만들었어요. 오늘의 한 칸을 적어 카톡·인스타로 보낼 수도 있어요.
+사이트: https://ai-website-warming-earth.vercel.app/life-squares/
+기준: 국가데이터처 2025년 생명표, 출생아 기대수명 84.0년 (통계상 평균이며 개인의 수명 예측이 아닙니다)
+How many cherry blossoms do you have left? One square is one month of your life.
+
+[태그]
+웹개발, 인터랙티브웹, 인생, 시간, 남은 날, life in weeks, web development, Shorts
